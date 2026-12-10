@@ -1,0 +1,77 @@
+import { Leva } from 'leva';
+import { useEffect, useRef, useState } from 'react';
+import { LavaLamp } from 'react-lava-lamp';
+
+import { isDark } from './colors.ts';
+import { URL_OPTIONS } from './params.ts';
+import { toJsx } from './toJsx.ts';
+import { COPY_EVENT, useDemoControls } from './useDemoControls.ts';
+import { useRenderer } from './useRenderer.ts';
+
+const REPOSITORY = 'https://github.com/ecadagiani/react-lava-lamp';
+
+function App() {
+  const [notice, setNotice] = useState<string>();
+  const lampRef = useRef<HTMLDivElement>(null);
+  const renderer = useRenderer(lampRef);
+
+  const { background, props } = useDemoControls();
+
+  // the copy button of the panel asks for the code of the current props
+  useEffect(() => {
+    const copy = () => {
+      const code = toJsx(props);
+      navigator.clipboard.writeText(code).then(
+        () => {
+          setNotice('Props copied as JSX');
+        },
+        () => {
+          console.info(code);
+          setNotice('The browser refused the clipboard: the code is in the console');
+        },
+      );
+    };
+    window.addEventListener(COPY_EVENT, copy);
+    return () => {
+      window.removeEventListener(COPY_EVENT, copy);
+    };
+  }, [props]);
+
+  useEffect(() => {
+    if (notice === undefined) return undefined;
+    const timeout = setTimeout(() => {
+      setNotice(undefined);
+    }, 2500);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [notice]);
+
+  return (
+    <div className="page" style={{ background, color: isDark(background) ? '#f4f1ec' : '#1d1b19' }}>
+      <Leva hidden={!URL_OPTIONS.panel} theme={{ sizes: { controlWidth: '150px', rootWidth: '320px' } }} />
+      {/* the lamp fills the fixed layer behind the content */}
+      <div className="lamp" ref={lampRef}>
+        <LavaLamp {...props} />
+      </div>
+      {URL_OPTIONS.content && (
+        <main className="content">
+          <h1>react-lava-lamp</h1>
+          <p>A transparent lava lamp background for React: meta-balls in 3D, with a 2D fallback.</p>
+          <p className="links">
+            <code>npm install react-lava-lamp</code>
+            <a href={REPOSITORY}>GitHub</a>
+            <a href={`${REPOSITORY}#readme`}>Documentation</a>
+          </p>
+        </main>
+      )}
+      {URL_OPTIONS.panel && (
+        <p className="status" aria-live="polite">
+          {notice ?? (renderer === 'nothing' ? 'Nothing drawn (reduced motion?)' : `Rendering in ${renderer}`)}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export default App;
