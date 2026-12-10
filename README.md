@@ -93,7 +93,7 @@ import { DEFAULT_RENDER_3D, LavaLamp } from 'react-lava-lamp';
 <LavaLamp shadow={{ opacity: DEFAULT_RENDER_3D.shadow.opacity * 2 }} />;
 ```
 
-The built-in studio light is three's `RoomEnvironment`, rendered once on the GPU. Nothing is downloaded. A failing `environment` URL leaves the balls lit by the lights alone.
+The built-in studio light is three's `RoomEnvironment`, rendered once on the GPU. Nothing is downloaded. A failing `environment` URL keeps the 3D scene: the balls are lit by the lights alone. @react-three/fiber 9 still reports the caught error globally (its `onCaughtError` is `reportError`, which fires a window `error` event), so your error monitoring sees it.
 
 ## Floor
 
