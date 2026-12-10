@@ -40,17 +40,22 @@ function MetaBall({ childsRef, color, index, options, ref, spawnMode, strength, 
     return Object.assign(marchingCubeRef.current, { strength });
   }, [strength]);
 
-  useFrame(({ clock }) => {
-    const time = clock.getElapsedTime();
-    const marchingCube = marchingCubeRef.current;
-    if (!marchingCube) return;
-
-    // on first render, set the position and direction of the ball
-    if (!directionRef.current) {
+  // before the first frame, where drei adds the ball to the field: it never shows merged with the others at the origin
+  useLayoutEffect(
+    function spawnTheBall() {
+      const marchingCube = marchingCubeRef.current;
+      if (!marchingCube || directionRef.current) return;
       const initial = getInitialMetaBallMovement(strength, spawnMode, options);
       marchingCube.position.copy(initial.position);
       directionRef.current = initial.direction.clone();
-    }
+    },
+    [options, spawnMode, strength],
+  );
+
+  useFrame(({ clock }) => {
+    const time = clock.getElapsedTime();
+    const marchingCube = marchingCubeRef.current;
+    if (!marchingCube || !directionRef.current) return;
 
     const otherBalls = childsRef.current
       .filter((ball) => ball !== null)
