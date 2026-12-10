@@ -89,6 +89,34 @@ describe('LavaLamp2D', () => {
     expect(document.head.querySelectorAll('style[data-href="react-lava-lamp-wobble"]')).toHaveLength(1);
   });
 
+  it('stops its animation loop when it unmounts', () => {
+    const { unmount } = render(<LavaLamp2D />);
+    advance(100);
+    expect(vi.getTimerCount()).toBe(1); // the next frame
+
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('stops its animation loop while the visitor asks for reduced motion, and starts it again after', () => {
+    const reducedMotion = stubReducedMotion(false);
+    const { container } = render(<LavaLamp2D />);
+    expect(vi.getTimerCount()).toBe(1);
+
+    act(() => {
+      reducedMotion.set(true);
+    });
+    expect(getBlobs(container)).toHaveLength(0);
+    expect(vi.getTimerCount()).toBe(0);
+
+    act(() => {
+      reducedMotion.set(false);
+    });
+    expect(getBlobs(container)).toHaveLength(3);
+    expect(getBlobs(container)[0]?.style.left).not.toBe(''); // placed at once, before the first frame
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
   it('draws nothing when the visitor asks for reduced motion', () => {
     stubReducedMotion(true);
     const { container } = render(<LavaLamp2D />);
