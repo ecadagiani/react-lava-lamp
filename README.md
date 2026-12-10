@@ -171,6 +171,8 @@ With `mode="auto"` (the default), the lamp:
 3. otherwise loads the 3D chunk and draws the 3D scene;
 4. falls back to 2D if the chunk fails to load, or if the scene throws (for example when WebGL fails to start).
 
+A scene that threw is tried again when `mode` changes. A chunk that failed to load stays in 2D until the page reloads.
+
 `mode="3d"` skips the WebGL check. It still falls back to 2D on an error. `mode="2d"` always draws in 2D and never downloads the 3D code.
 
 The 2D lamp is also exported on its own as `LavaLamp2D`. It takes `balls`, `blur`, `className`, `style` and `movement`, the overrides of the 2D movement (`movement2d` on `LavaLamp`).

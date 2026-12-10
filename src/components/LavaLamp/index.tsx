@@ -28,7 +28,8 @@ export function LavaLamp({ balls, blur, className, mode = 'auto', movement2d, st
     const lavaLamp2D = <LavaLamp2D balls={balls} blur={blur} movement={movement2d} />;
     if (mode === '2d' || (mode === 'auto' && !canUseWebGL())) return lavaLamp2D;
     return (
-      // a new mode tries the 3D scene again
+      // a new mode tries again a scene that threw; a chunk that failed to load stays in 2D until the page reloads,
+      // as React.lazy keeps the rejected import
       <ErrorBoundary fallback={lavaLamp2D} key={mode}>
         <Suspense fallback={null}>
           <Scene3D balls={balls} {...scene3DProps} />
