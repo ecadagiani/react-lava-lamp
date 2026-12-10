@@ -35,6 +35,8 @@ npm install react react-dom three @react-three/fiber @react-three/drei
 
 The package is ESM only.
 
+Tested with three 0.187, @react-three/fiber 9.8 and @react-three/drei 10.7; the `three` range stays open. With three 0.183 and later, fiber 9.8 logs a warning when the 3D scene starts, `THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.`: it comes from fiber, not from the lamp, and does no harm.
+
 ## Quick start
 
 The lamp fills its positioned parent (`position: absolute; inset: 0`). You position the wrapper. For a full-page background, put it in a fixed layer behind your content:
@@ -115,6 +117,8 @@ type LavaLampBall = {
   color2d?: string; // 2D only, default: color
 };
 ```
+
+Without `balls`, the lamp draws three balls, indianred, skyblue and teal, with the default options: each one appears anywhere inside the edges (`'inside'`). A bare `<LavaLamp2D />` draws these three blobs too.
 
 - `spawnMode`: where a new ball appears. `'center'`: at the center. `'inside'`: anywhere inside the edges. `'outside'`: just outside the edges, heading in.
 - `strength`: size of the ball in the marching cubes field. It is also its size in the movement maths (edges and bounces).
@@ -216,7 +220,15 @@ The other exports (`DEFAULT_MOVEMENT_3D`, `DEFAULT_RENDER_3D`, `canUseWebGL`…)
 
 - **3D**: browsers with WebGL 2 (all evergreen browsers).
 - **2D**: browsers with CSS `inset`, `filter: url()` on HTML elements and SVG filters (all evergreen browsers).
-- The parallax on iOS needs the permission of the visitor for the device orientation. Without it, the camera stays still.
+- **iOS**: Safari gives the tilt of the device only with the permission of the visitor, and asks for it only from a tap. The lamp asks when it mounts, which works only once the page has the permission: request it from a tap of your own before the lamp mounts (or remount the lamp after it, with a new `key`). Without it, the camera stays still.
+
+  ```tsx
+  // in the click handler of a button, before rendering the lamp
+  const OrientationEvent = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<PermissionState> };
+  await OrientationEvent.requestPermission?.();
+  ```
+
+- **iPadOS** reports a desktop user agent: an iPad gets the pointer parallax, not the gyroscope.
 
 ## Development
 
