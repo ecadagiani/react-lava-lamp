@@ -10,7 +10,7 @@ A transparent lava lamp background for React. Moving meta-balls in 3D (three.js 
 
 - **3D meta-balls** that melt into each other, rendered with [@react-three/fiber](https://github.com/pmndrs/react-three-fiber) and the marching cubes of [drei](https://github.com/pmndrs/drei).
 - **2D fallback** without three.js, when the browser has no WebGL 2, when the 3D code fails to load, or when the 3D scene throws.
-- **Transparent** by default: no background. The lamp sits over whatever your page paints. Only the soft shadow of the balls shows on an invisible floor, unless you give it a lit floor (`ground`) for a soft horizon line.
+- **Transparent** by default: no background and no floor. The lamp sits over whatever your page paints, and only the soft shadow of the balls shows on it. `ground` adds an opaque floor, for a soft horizon line.
 - **Lazy 3D**: the 3D code is a separate chunk, loaded with `import()`. A page that draws in 2D never downloads three.js.
 - **Respects `prefers-reduced-motion`**, **SSR-safe**, fully typed, no runtime dependencies.
 
@@ -66,24 +66,24 @@ The lamp lets clicks through (`pointer-events: none`). `LavaLamp` is also the de
 
 All props are optional.
 
-| Prop          | Type                                                  | Default                               | Description                                                                                                    |
-| ------------- | ----------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `balls`       | `LavaLampBall[]`                                      | 3 balls (indianred, skyblue, teal)    | The balls to draw. See [Balls](#balls).                                                                        |
-| `mode`        | `'auto' \| '3d' \| '2d'`                              | `'auto'`                              | Which renderer draws the lamp. See [3D and 2D](#3d-and-2d).                                                    |
-| `movement3d`  | `Partial<MovementOptions>`                            | `DEFAULT_MOVEMENT_3D`                 | Overrides of the 3D movement. See [Movement](#movement).                                                       |
-| `movement2d`  | `Partial<MovementOptions>`                            | `DEFAULT_MOVEMENT_2D`                 | Overrides of the 2D movement (the `movement` of `LavaLamp2D`).                                                 |
-| `resolution`  | `number`                                              | `100` (`60` on mobile)                | 3D: size of the marching cubes grid. Higher is smoother and slower.                                            |
-| `roughness`   | `number`                                              | `1`                                   | 3D: roughness of the material, from `0` (glossy) to `1` (matte).                                               |
-| `lightColor`  | `string`                                              | `'#ffffff'`                           | 3D: color of the lights.                                                                                       |
-| `fogColor`    | `string`                                              | no fog                                | 3D: color of a distance fog (near 5, far 60). Use your page color.                                             |
-| `environment` | `string \| false`                                     | built-in studio light                 | 3D: URL of an equirectangular `.hdr` image to light the balls, or `false` for the lights alone (darker balls). |
-| `ground`      | `string \| false`                                     | `false`                               | 3D: color of an opaque floor, lit and faded by the fog: a soft horizon line. See [Floor](#floor).              |
-| `shadow`      | `boolean \| { color?: string; opacity?: number }`     | `{ color: '#251005', opacity: 0.25 }` | 3D: soft shadow on the floor, invisible unless `ground` is set. `false` removes it.                            |
-| `parallax`    | `boolean \| { pointer?: number; gyroscope?: number }` | `{ pointer: 0.1, gyroscope: 1 }`      | 3D: the camera follows the pointer (desktop) or the tilt of the phone. `false` keeps it still.                 |
-| `dpr`         | `number \| [number, number]`                          | `[1, 1.5]`                            | 3D: device pixel ratio of the canvas, or its `[min, max]` range.                                               |
-| `blur`        | `number`                                              | `10`                                  | 2D: `stdDeviation` of the goo filter blur. Higher melts the blobs together more.                               |
-| `className`   | `string`                                              |                                       | Class of the container.                                                                                        |
-| `style`       | `CSSProperties`                                       |                                       | Merged over the style of the container.                                                                        |
+| Prop          | Type                                                  | Default                               | Description                                                                                                            |
+| ------------- | ----------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `balls`       | `LavaLampBall[]`                                      | 3 balls (indianred, skyblue, teal)    | The balls to draw. See [Balls](#balls).                                                                                |
+| `mode`        | `'auto' \| '3d' \| '2d'`                              | `'auto'`                              | Which renderer draws the lamp. See [3D and 2D](#3d-and-2d).                                                            |
+| `movement3d`  | `Partial<MovementOptions>`                            | `DEFAULT_MOVEMENT_3D`                 | Overrides of the 3D movement. See [Movement](#movement).                                                               |
+| `movement2d`  | `Partial<MovementOptions>`                            | `DEFAULT_MOVEMENT_2D`                 | Overrides of the 2D movement (the `movement` of `LavaLamp2D`).                                                         |
+| `resolution`  | `number`                                              | `100` (`60` on mobile)                | 3D: size of the marching cubes grid. Higher is smoother and slower.                                                    |
+| `roughness`   | `number`                                              | `1`                                   | 3D: roughness of the material, from `0` (glossy) to `1` (matte).                                                       |
+| `lightColor`  | `string`                                              | `'#ffffff'`                           | 3D: color of the lights.                                                                                               |
+| `fogColor`    | `string`                                              | no fog                                | 3D: color of a distance fog (near 5, far 60). Use your page color.                                                     |
+| `environment` | `string \| false`                                     | built-in studio light                 | 3D: URL of an equirectangular `.hdr` image to light the balls, or `false` for the lights alone (darker balls).         |
+| `ground`      | `string \| false`                                     | `false`                               | 3D: color of an opaque floor, lit and faded by the fog: a soft horizon line. No floor by default. See [Floor](#floor). |
+| `shadow`      | `boolean \| { color?: string; opacity?: number }`     | `{ color: '#251005', opacity: 0.25 }` | 3D: soft shadow of the balls, with or without `ground`. `false` removes it.                                            |
+| `parallax`    | `boolean \| { pointer?: number; gyroscope?: number }` | `{ pointer: 0.1, gyroscope: 1 }`      | 3D: the camera follows the pointer (desktop) or the tilt of the phone. `false` keeps it still.                         |
+| `dpr`         | `number \| [number, number]`                          | `[1, 1.5]`                            | 3D: device pixel ratio of the canvas, or its `[min, max]` range.                                                       |
+| `blur`        | `number`                                              | `10`                                  | 2D: `stdDeviation` of the goo filter blur. Higher melts the blobs together more.                                       |
+| `className`   | `string`                                              |                                       | Class of the container.                                                                                                |
+| `style`       | `CSSProperties`                                       |                                       | Merged over the style of the container.                                                                                |
 
 The defaults of the rendering are exported, frozen, as `DEFAULT_RENDER_3D` (`ball` strength and subtract, `dpr`, `lightColor`, `parallax`, `resolution` on `desktop` and `mobile`, `roughness`, `shadow`) and `DEFAULT_RENDER_2D` (`blur`):
 
@@ -95,36 +95,31 @@ import { DEFAULT_RENDER_3D, LavaLamp } from 'react-lava-lamp';
 
 The built-in studio light is three's `RoomEnvironment`, rendered once on the GPU. Nothing is downloaded. A failing `environment` URL keeps the 3D scene: the balls are lit by the lights alone. @react-three/fiber 9 still reports the caught error globally (its `onCaughtError` is `reportError`, which fires a window `error` event), so your error monitoring sees it.
 
-## Floor
-
-By default the floor is invisible: only the shadow of the balls shows on it, and the page shows through. Give `ground` a color, usually your page color with the same `fogColor`, to draw an opaque floor under the balls. The scene lights it, and the fog fades it into the distance, which draws a soft horizon line:
-
-```tsx
-<LavaLamp fogColor="#bfe3f2" ground="#bfe3f2" />
-```
-
-The floor is a plane of 500 × 500 units, just under the balls. The lamp is then no longer transparent below the horizon.
-
 ## Balls
 
-```ts
-type LavaLampBall = {
-  color: string; // any CSS color
-  spawnMode?: 'center' | 'inside' | 'outside'; // default 'inside'
-  strength?: number; // 3D only, default 0.4
-  subtract?: number; // 3D only, default 15
-  size?: number; // 2D only, in px
-  color2d?: string; // 2D only, default: color
-};
+Each ball of `balls` is a `LavaLampBall`. Only `color` is required:
+
+| Field       | Type                                | Default                                      | Description                                                                                                                                          |
+| ----------- | ----------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `color`     | `string`                            | required                                     | Any CSS color.                                                                                                                                       |
+| `spawnMode` | `'center' \| 'inside' \| 'outside'` | `'inside'`                                   | Where a new ball appears. `'center'`: at the center. `'inside'`: anywhere inside the edges. `'outside'`: just outside the edges, heading in.         |
+| `strength`  | `number`                            | `0.4`                                        | 3D: size of the ball in the marching cubes field. It is also its size in the movement maths (edges and bounces).                                     |
+| `subtract`  | `number`                            | `15`                                         | 3D: how fast the field of the ball fades. Higher is a smaller, sharper ball.                                                                         |
+| `size`      | `number`                            | between `100` and `300`, varied by the index | 2D: width and height of the blob, in px.                                                                                                             |
+| `color2d`   | `string`                            | `color`                                      | 2D: color of the blob, in place of `color`. The same `color2d` on every ball keeps varied colors in 3D and avoids the seams of the goo filter in 2D. |
+
+Without `balls`, the lamp draws three balls, indianred, skyblue and teal, with the default options. A bare `<LavaLamp2D />` draws these three blobs too.
+
+```tsx
+<LavaLamp
+  balls={[
+    { color: '#e86a5f', strength: 0.6 },
+    { color: '#e8a05f', spawnMode: 'center' },
+  ]}
+/>
 ```
 
-Without `balls`, the lamp draws three balls, indianred, skyblue and teal, with the default options: each one appears anywhere inside the edges (`'inside'`). A bare `<LavaLamp2D />` draws these three blobs too.
-
-- `spawnMode`: where a new ball appears. `'center'`: at the center. `'inside'`: anywhere inside the edges. `'outside'`: just outside the edges, heading in.
-- `strength`: size of the ball in the marching cubes field. It is also its size in the movement maths (edges and bounces).
-- `subtract`: how fast the field of the ball fades. Higher is a smaller, sharper ball.
-- `size`: width and height of the 2D blob. Default: between 100 and 300 px, varied by the index of the ball.
-- `color2d`: color of the 2D blob, in place of `color`. The goo filter melts blobs of different colors with sharp seams: give every ball the same `color2d` to keep varied colors in 3D and one color in 2D.
+The defaults of `strength` and `subtract` are exported in `DEFAULT_RENDER_3D.ball`.
 
 Adding or removing a ball keeps the others where they are. A ball is identified by its index.
 
@@ -178,6 +173,16 @@ A scene that threw is tried again when `mode` changes. A chunk that failed to lo
 The 2D lamp is also exported on its own as `LavaLamp2D`. It takes `balls`, `blur`, `className`, `style` and `movement`, the overrides of the 2D movement (`movement2d` on `LavaLamp`).
 
 The 2D blobs take the `color` (or `color2d`), `size` and `spawnMode` of each ball. The goo filter melts blobs of different colors with sharp seams: one color, or one hue with small variations, looks best.
+
+## Floor
+
+By default there is no floor: the lamp is transparent, and only the soft shadow of the balls shows over your page. Give `ground` a color, usually your page color with the same `fogColor`, to add an opaque floor under the balls. The scene lights it, and the fog fades it into the distance, which draws a soft horizon line:
+
+```tsx
+<LavaLamp fogColor="#bfe3f2" ground="#bfe3f2" />
+```
+
+The floor is a plane of 500 × 500 units, just under the balls. The lamp is then no longer transparent below the horizon, and the shadow of the balls falls on the floor.
 
 ## Reduced motion
 

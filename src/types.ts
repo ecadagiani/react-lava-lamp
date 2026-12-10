@@ -27,7 +27,7 @@ export type LavaLampBall = {
 /** Which renderer draws the lamp. */
 export type LavaLampMode = '2d' | '3d' | 'auto';
 
-/** The soft shadow the balls cast on an invisible floor. */
+/** The soft shadow the balls cast: over the page by default, on the floor with `ground`. */
 export type ShadowOptions = {
   /** A CSS color. Default: `'#251005'`. */
   color?: string | undefined;
@@ -87,7 +87,7 @@ export type LavaLamp3DProps = {
   resolution?: number | undefined;
   /** 3D: the roughness of the balls' material, 0 (glossy) to 1 (matte). Default: `1`. */
   roughness?: number | undefined;
-  /** 3D: the soft shadow on the floor, invisible but with `ground`. `false` to remove it. Default: `true`. */
+  /** 3D: the soft shadow of the balls, with or without `ground`. `false` to remove it. Default: `true`. */
   shadow?: boolean | ShadowOptions | undefined;
 };
 
