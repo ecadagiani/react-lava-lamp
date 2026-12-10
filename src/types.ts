@@ -57,8 +57,11 @@ export type LavaLamp2DProps = {
   style?: CSSProperties | undefined;
 };
 
-/** The props of the lava lamp: those of `LavaLamp2D` (its `movement` named `movement2d`), and those of the 3D scene. */
-export type LavaLampProps = Omit<LavaLamp2DProps, 'movement'> & {
+/**
+ * The props of the 3D scene alone, that `LavaLamp` hands down to it with `balls`: the one list of them, so the
+ * props of the lamp and those of the scene cannot drift apart.
+ */
+export type LavaLamp3DProps = {
   /** 3D: the device pixel ratio of the canvas, or its [min, max] range. Default: `[1, 1.5]`. */
   dpr?: number | readonly [number, number] | undefined;
   /**
@@ -76,14 +79,6 @@ export type LavaLampProps = Omit<LavaLamp2DProps, 'movement'> & {
   ground?: false | string | undefined;
   /** 3D: the color of the lights. Default: `'#ffffff'`. */
   lightColor?: string | undefined;
-  /**
-   * `'auto'` draws in 3D when the browser has WebGL 2, in 2D otherwise. `'3d'` skips the WebGL check. `'2d'` never
-   * downloads the 3D code. In `'auto'` and `'3d'`, the lamp falls back to 2D when the 3D code fails to load or throws.
-   * Default: `'auto'`.
-   */
-  mode?: LavaLampMode | undefined;
-  /** Overrides of the 2D movement, merged over `DEFAULT_MOVEMENT_2D`: the `movement` of `LavaLamp2D`. */
-  movement2d?: LavaLamp2DProps['movement'];
   /** Overrides of the 3D movement, merged over `DEFAULT_MOVEMENT_3D`. */
   movement3d?: Partial<MovementOptions> | undefined;
   /** 3D: the camera follows the pointer or the tilt of the phone. `false` to keep it still. Default: `true`. */
@@ -95,3 +90,16 @@ export type LavaLampProps = Omit<LavaLamp2DProps, 'movement'> & {
   /** 3D: the soft shadow on the floor, invisible but with `ground`. `false` to remove it. Default: `true`. */
   shadow?: boolean | ShadowOptions | undefined;
 };
+
+/** The props of the lava lamp: those of `LavaLamp2D` (its `movement` named `movement2d`), and those of the 3D scene. */
+export type LavaLampProps = Omit<LavaLamp2DProps, 'movement'> &
+  LavaLamp3DProps & {
+    /**
+     * `'auto'` draws in 3D when the browser has WebGL 2, in 2D otherwise. `'3d'` skips the WebGL check. `'2d'` never
+     * downloads the 3D code. In `'auto'` and `'3d'`, the lamp falls back to 2D when the 3D code fails to load or throws.
+     * Default: `'auto'`.
+     */
+    mode?: LavaLampMode | undefined;
+    /** Overrides of the 2D movement, merged over `DEFAULT_MOVEMENT_2D`: the `movement` of `LavaLamp2D`. */
+    movement2d?: LavaLamp2DProps['movement'];
+  };

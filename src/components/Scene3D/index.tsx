@@ -2,7 +2,7 @@ import { Bounds, Environment, PerspectiveCamera } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { Suspense } from 'react';
 
-import type { LavaLampProps } from '../../types.js';
+import type { LavaLamp3DProps, LavaLampProps } from '../../types.js';
 import type { MetaBallConfig } from './MetaBalls.js';
 
 import { DEFAULT_BALLS } from '../../utils/balls.js';
@@ -15,8 +15,8 @@ import Lights from './Lights.js';
 import MetaBalls from './MetaBalls.js';
 import RoomLight from './RoomLight.js';
 
-/** The props of the lamp that the 3D scene uses: all but those of the container and of the 2D lamp. */
-export type Scene3DProps = Omit<LavaLampProps, 'blur' | 'className' | 'mode' | 'movement2d' | 'style'>;
+/** The props of the lamp that the 3D scene uses: its balls, and the 3D props. */
+export type Scene3DProps = LavaLamp3DProps & Pick<LavaLampProps, 'balls'>;
 
 /**
  * The 3D lava lamp: three.js, loaded in a chunk of its own (components/LavaLamp), so import it only with import().
