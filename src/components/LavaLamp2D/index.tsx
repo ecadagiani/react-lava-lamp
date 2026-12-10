@@ -21,6 +21,13 @@ const WOBBLE_KEYFRAMES = `@keyframes ${WOBBLE_ANIMATION} {
 /** The seconds of a wobble of the blob's outline. */
 const WOBBLE_SPEED = 5;
 
+/**
+ * The color matrix of the goo filter: it keeps the colors, and turns the alpha of the blurred blobs into
+ * alpha × 18 − 7. A pixel under about 0.39 opacity (7 / 18) vanishes, one over about 0.44 (8 / 18) is solid: a sharp
+ * threshold. Where the blurred edges of two blobs overlap, their alpha adds up past it, and they merge into one outline.
+ */
+const GOO_COLOR_MATRIX = '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7';
+
 const blobStyle = (ball: LavaLampBall, index: number): CSSProperties => {
   const size = ball.size ?? getDefaultSize2D(index);
   return {
@@ -75,12 +82,7 @@ export function LavaLamp2D({
             <defs>
               <filter id={filterId}>
                 <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation={blur} />
-                <feColorMatrix
-                  in="blur"
-                  mode="matrix"
-                  result="goo"
-                  values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"
-                />
+                <feColorMatrix in="blur" mode="matrix" result="goo" values={GOO_COLOR_MATRIX} />
                 <feBlend in="SourceGraphic" in2="goo" />
               </filter>
             </defs>
