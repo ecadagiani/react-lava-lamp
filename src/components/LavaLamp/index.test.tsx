@@ -56,12 +56,17 @@ describe('LavaLamp', () => {
   it('loads the 3D scene and gives it the 3D props when the browser has WebGL', async () => {
     const scene3D = vi.fn<FakeScene3D>(() => null);
     const balls = [{ color: 'red' }];
-    await renderLavaLamp({ props: { balls, blur: 4, fogColor: 'blue', resolution: 40 }, scene3D, webGL: true });
+    const movement3d = { speed: 0.002 };
+    await renderLavaLamp({
+      props: { balls, blur: 4, fogColor: 'blue', movement2d: { speed: 1 }, movement3d, resolution: 40 },
+      scene3D,
+      webGL: true,
+    });
 
     await vi.waitFor(() => {
       expect(scene3D).toHaveBeenCalled();
     });
-    expect(scene3D.mock.lastCall?.[0]).toStrictEqual({ balls, fogColor: 'blue', resolution: 40 });
+    expect(scene3D.mock.lastCall?.[0]).toStrictEqual({ balls, fogColor: 'blue', movement3d, resolution: 40 });
   });
 
   it('draws the 2D lamp when the 3D module fails to load', async () => {

@@ -33,7 +33,7 @@ function Scene3D({
   environment,
   fogColor,
   lightColor = '#fff',
-  movement,
+  movement3d,
   parallax,
   resolution,
   roughness = 1,
@@ -49,7 +49,7 @@ function Scene3D({
   }));
 
   return (
-    <Canvas dpr={dpr} gl={{ alpha: true }} shadows="percentage">
+    <Canvas dpr={typeof dpr === 'number' ? dpr : [dpr[0], dpr[1]]} gl={{ alpha: true }} shadows="percentage">
       <PerspectiveCamera fov={15} makeDefault position={[0, 0, 5]} />
       {fogColor !== undefined && <fog args={[fogColor, 5, 60]} attach="fog" />}
       {environment === undefined && <RoomLight />}
@@ -73,7 +73,7 @@ function Scene3D({
       <MetaBalls
         castShadow={shadowOptions !== null}
         metaBalls={metaBalls}
-        options={withDefaults(movement, DEFAULT_MOVEMENT_3D)}
+        options={withDefaults(movement3d, DEFAULT_MOVEMENT_3D)}
         resolution={resolution ?? (isMobileUserAgent() ? 60 : 100)}
         roughness={roughness}
       />

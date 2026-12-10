@@ -38,11 +38,11 @@ export type ParallaxOptions = {
   pointer?: number | undefined;
 };
 
-/** The props of the 2D lamp, which `LavaLamp` also takes. */
+/** The props of `LavaLamp2D`. `LavaLamp` takes them too, but names `movement` `movement2d`. */
 export type LavaLamp2DProps = {
-  /** The balls to draw. Default: three balls (indianred, skyblue, teal). */
+  /** The balls to draw. Default: three balls (indianred, skyblue, teal), each spawned anywhere inside the edges. */
   balls?: readonly LavaLampBall[] | undefined;
-  /** The `stdDeviation` of the blur of the goo filter: higher melts the blobs together more. Default: `10`. */
+  /** 2D: the `stdDeviation` of the blur of the goo filter: higher melts the blobs together more. Default: `10`. */
   blur?: number | undefined;
   /** Added to the container, which fills its positioned parent (`position: absolute; inset: 0`). */
   className?: string | undefined;
@@ -52,16 +52,10 @@ export type LavaLamp2DProps = {
   style?: CSSProperties | undefined;
 };
 
-/** The props of the lava lamp. */
-export type LavaLampProps = {
-  /** The balls to draw. Default: three balls (indianred, skyblue, teal). */
-  balls?: readonly LavaLampBall[] | undefined;
-  /** 2D: the `stdDeviation` of the blur of the goo filter. Default: `10`. */
-  blur?: number | undefined;
-  /** Added to the container, which fills its positioned parent (`position: absolute; inset: 0`). */
-  className?: string | undefined;
+/** The props of the lava lamp: those of `LavaLamp2D` (its `movement` named `movement2d`), and those of the 3D scene. */
+export type LavaLampProps = Omit<LavaLamp2DProps, 'movement'> & {
   /** 3D: the device pixel ratio of the canvas, or its [min, max] range. Default: `[1, 1.5]`. */
-  dpr?: [number, number] | number | undefined;
+  dpr?: number | readonly [number, number] | undefined;
   /**
    * 3D: the environment that lights the balls and shows in their reflections, with the lights: the URL of an
    * equirectangular `.hdr` (or `.exr`) image, or `false` for the lights alone (the balls look darker).
@@ -78,10 +72,10 @@ export type LavaLampProps = {
    * Default: `'auto'`.
    */
   mode?: LavaLampMode | undefined;
+  /** Overrides of the 2D movement, merged over `DEFAULT_MOVEMENT_2D`: the `movement` of `LavaLamp2D`. */
+  movement2d?: LavaLamp2DProps['movement'];
   /** Overrides of the 3D movement, merged over `DEFAULT_MOVEMENT_3D`. */
-  movement?: Partial<MovementOptions> | undefined;
-  /** Overrides of the 2D movement, merged over `DEFAULT_MOVEMENT_2D`. */
-  movement2d?: Partial<MovementOptions> | undefined;
+  movement3d?: Partial<MovementOptions> | undefined;
   /** 3D: the camera follows the pointer or the tilt of the phone. `false` to keep it still. Default: `true`. */
   parallax?: boolean | ParallaxOptions | undefined;
   /** 3D: the size of the marching cubes grid; higher is smoother and slower. Default: `100`, `60` on mobile. */
@@ -90,6 +84,4 @@ export type LavaLampProps = {
   roughness?: number | undefined;
   /** 3D: the soft shadow on an invisible floor. `false` to remove it. Default: `true`. */
   shadow?: boolean | ShadowOptions | undefined;
-  /** Merged over the style of the container. */
-  style?: CSSProperties | undefined;
 };

@@ -97,7 +97,7 @@ export function useDemoControls() {
     fogColor: rendering3D.fog ? rendering3D.fogColor : undefined,
     lightColor: changed(rendering3D.lightColor, '3D rendering.lightColor'),
     mode: page.mode === 'auto' ? undefined : (page.mode as LavaLampMode),
-    movement: movementOverrides(readMovement(movement3D, '3d'), DEFAULT_MOVEMENT_3D),
+    movement3d: movementOverrides(readMovement(movement3D, '3d'), DEFAULT_MOVEMENT_3D),
     movement2d: movementOverrides(readMovement(movement2D, '2d'), DEFAULT_MOVEMENT_2D),
     parallax: rendering3D.parallax
       ? rendering3D.pointer === 0.1 && rendering3D.gyroscope === 1

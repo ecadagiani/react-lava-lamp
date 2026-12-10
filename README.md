@@ -68,8 +68,8 @@ All props are optional.
 | ------------- | ----------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `balls`       | `LavaLampBall[]`                                      | 3 balls (indianred, skyblue, teal)    | The balls to draw. See [Balls](#balls).                                                                        |
 | `mode`        | `'auto' \| '3d' \| '2d'`                              | `'auto'`                              | Which renderer draws the lamp. See [3D and 2D](#3d-and-2d).                                                    |
-| `movement`    | `Partial<MovementOptions>`                            | `DEFAULT_MOVEMENT_3D`                 | Overrides of the 3D movement. See [Movement](#movement).                                                       |
-| `movement2d`  | `Partial<MovementOptions>`                            | `DEFAULT_MOVEMENT_2D`                 | Overrides of the 2D movement.                                                                                  |
+| `movement3d`  | `Partial<MovementOptions>`                            | `DEFAULT_MOVEMENT_3D`                 | Overrides of the 3D movement. See [Movement](#movement).                                                       |
+| `movement2d`  | `Partial<MovementOptions>`                            | `DEFAULT_MOVEMENT_2D`                 | Overrides of the 2D movement (the `movement` of `LavaLamp2D`).                                                 |
 | `resolution`  | `number`                                              | `100` (`60` on mobile)                | 3D: size of the marching cubes grid. Higher is smoother and slower.                                            |
 | `roughness`   | `number`                                              | `1`                                   | 3D: roughness of the material, from `0` (glossy) to `1` (matte).                                               |
 | `lightColor`  | `string`                                              | `'#fff'`                              | 3D: color of the lights.                                                                                       |
@@ -132,7 +132,7 @@ The defaults are exported as `DEFAULT_MOVEMENT_3D` and `DEFAULT_MOVEMENT_2D`:
 ```tsx
 import { DEFAULT_MOVEMENT_3D, LavaLamp } from 'react-lava-lamp';
 
-<LavaLamp movement={{ speed: DEFAULT_MOVEMENT_3D.speed * 2, noiseScale: 0.01 }} />;
+<LavaLamp movement3d={{ speed: DEFAULT_MOVEMENT_3D.speed * 2, noiseScale: 0.01 }} />;
 ```
 
 ## 3D and 2D
@@ -148,7 +148,7 @@ With `mode="auto"` (the default), the lamp:
 
 `mode="3d"` skips the WebGL check. It still falls back to 2D on an error. `mode="2d"` always draws in 2D and never downloads the 3D code.
 
-The 2D lamp is also exported on its own as `LavaLamp2D`. It takes `balls`, `movement` (2D overrides), `blur`, `className` and `style`.
+The 2D lamp is also exported on its own as `LavaLamp2D`. It takes `balls`, `blur`, `className`, `style` and `movement`, the overrides of the 2D movement (`movement2d` on `LavaLamp`).
 
 The 2D blobs take the `color`, `size` and `spawnMode` of each ball. The goo filter melts blobs of different colors with sharp seams: one hue with small variations looks best.
 
