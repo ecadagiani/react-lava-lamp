@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from 'react';
-import type { Group } from 'three';
+import type { Group, Vector3 } from 'three';
 
 import { render } from '@testing-library/react';
 import { Children, isValidElement } from 'react';
@@ -13,11 +13,13 @@ import { calculateMetaBallMovement } from '../../utils/metaBallMovement.js';
 
 type FrameCallback = (state: { clock: { getElapsedTime: () => number } }) => void;
 
-const { frameCallbacks, groups } = vi.hoisted(() => ({
+const { frameCallbacks, groups, loopStarts } = vi.hoisted(() => ({
   /** The useFrame callbacks of the mounted components, run by frame(). */
   frameCallbacks: new Set<{ current: FrameCallback }>(),
   /** The three.js group of each MarchingCube, in the order they mounted. */
   groups: [] as Group[],
+  /** The positions of the groups each time a ball joined the frame loop, in the order they joined. */
+  loopStarts: [] as Vector3[][],
 }));
 
 // fiber: only the frame loop, run by the test
@@ -29,7 +31,9 @@ vi.mock('@react-three/fiber', async () => {
       useLayoutEffect(() => {
         ref.current = callback;
       });
+      // in the commit, like fiber's: the loop may run a frame before the passive effects
       useLayoutEffect(() => {
+        loopStarts.push(groups.map((group) => group.position.clone()));
         frameCallbacks.add(ref);
         return () => {
           frameCallbacks.delete(ref);
@@ -87,6 +91,7 @@ const renderBalls = (count: number) => (
 
 beforeEach(() => {
   groups.length = 0;
+  loopStarts.length = 0;
   time = 0;
 });
 
@@ -96,7 +101,11 @@ describe('MetaBalls', () => {
     render(renderBalls(3));
 
     expect(groups).toHaveLength(3);
-    for (const group of groups) expect(group.position.x).toBeCloseTo(0.52); // 0.9 between -0.65 and 0.65
+    // each ball was at its spawn point when it joined the frame loop, in the commit: a passive effect would be late
+    expect(loopStarts).toHaveLength(3);
+    loopStarts.forEach((positions, index) => {
+      expect(positions[index]?.x).toBeCloseTo(0.52); // 0.9 between -0.65 and 0.65
+    });
   });
 
   it('keeps the other balls moving where they were when a ball is removed', () => {
