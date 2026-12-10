@@ -14,6 +14,9 @@ export default defineConfig({
       external: EXTERNAL,
       // the 3D scene is loaded with import(): it stays a chunk of its own, downloaded only when the page draws it
       output: {
+        // React Server Components (Next.js App Router) treat the entry as a client module: a server component can render
+        // the lamp without a wrapper. A banner, as the bundler drops the directives at the top of the source modules
+        banner: (chunk) => (chunk.isEntry ? "'use client';" : ''),
         chunkFileNames: (chunk) => (chunk.isDynamicEntry ? 'chunks/[name]-[hash].js' : 'chunks/shared-[hash].js'),
       },
     },

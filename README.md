@@ -181,21 +181,27 @@ When the visitor asks for reduced motion (`prefers-reduced-motion: reduce`), the
 
 The library touches no browser API at import time. On the server, the lamp renders its empty container. The browser fills it after hydration, so the markup matches.
 
-With the Next.js App Router, render the lamp from a Client Component:
+The built entry starts with `'use client'`: with React Server Components (the Next.js App Router), the lamp is a Client Component, which a Server Component can render as is. Its props are plain data, so they cross the boundary:
 
 ```tsx
-'use client';
-
+// app/layout.tsx, a Server Component
 import { LavaLamp } from 'react-lava-lamp';
 
-export function Background() {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: -1 }}>
-      <LavaLamp />
-    </div>
+    <html lang="en">
+      <body>
+        <div style={{ position: 'fixed', inset: 0, zIndex: -1 }}>
+          <LavaLamp />
+        </div>
+        {children}
+      </body>
+    </html>
   );
 }
 ```
+
+The other exports (`DEFAULT_MOVEMENT_3D`, `DEFAULT_RENDER_3D`, `canUseWebGL`…) are client values too: a Server Component gets a reference, not the value. Read them in a Client Component (a file with `'use client'`).
 
 ## Performance tips
 
