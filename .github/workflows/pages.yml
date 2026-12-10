@@ -25,7 +25,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - uses: actions/configure-pages@v6
+      # the base path of the demo is set in demo/vite.config.ts: no configure-pages step
       - uses: actions/upload-pages-artifact@v5
         with:
           path: demo/dist
