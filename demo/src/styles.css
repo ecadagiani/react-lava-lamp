@@ -13,9 +13,11 @@ body {
   color: #1d1b19;
 }
 
-/* The page paints its color: the lamp, transparent, shows it through */
+/* The page paints its color (--page, set from the panel): the lamp, transparent, shows it through */
 .page {
   min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
   transition:
     background-color 0.3s,
     color 0.3s;
@@ -63,13 +65,159 @@ h1 {
   font-weight: 600;
 }
 
-.status {
+/* The bottom left corner, in thumb reach on a phone: the copy notice over the mode switch */
+.dock {
   position: fixed;
   bottom: 1rem;
   left: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+  width: min(23rem, calc(100vw - 2rem));
+}
+
+.notice {
   margin: 0;
   padding: 0.4rem 0.8rem;
   border-radius: 999px;
+  background: color-mix(in srgb, var(--page) 85%, transparent);
+  box-shadow: 0 0 0 1px rgb(127 127 127 / 25%);
+  font-size: 0.875rem;
+}
+
+.notice:empty {
+  display: none;
+}
+
+/* The mode switch: a card over the lamp, blurred so its text keeps its contrast over the balls */
+.mode {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid rgb(127 127 127 / 25%);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--page) 80%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.mode-legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.mode-legend code {
+  margin-left: 0.25rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
   background: rgb(127 127 127 / 18%);
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+/* Segmented control: concentric corners, the track 12px with 4px of padding, the segments 8px */
+.mode-options {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgb(127 127 127 / 18%);
+}
+
+.mode-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0.25rem;
+  text-align: center;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.mode-label {
+  line-height: 1.2;
+}
+
+.mode-summary {
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.3;
+  opacity: 0.8;
+}
+
+.mode-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mode-option:hover {
+  background: rgb(127 127 127 / 18%);
+}
+
+.mode-option:has(input:checked) {
+  background: var(--ink);
+  color: var(--page);
+}
+
+.mode-option:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.mode-description {
+  margin: 0.75rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+.mode-status {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin: 0.75rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(127 127 127 / 25%);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* the dot repeats the text, never alone: filled when the lamp draws the mode asked, hollow for a fallback or nothing */
+.mode-dot {
+  flex: none;
+  /* centered on the first line: (line height 1.4em - 0.625rem) / 2 */
+  margin-top: calc(0.7em - 0.3125rem);
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+}
+
+.mode-status[data-tone='ok'] .mode-dot {
+  background: currentcolor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  .mode-option {
+    transition: none;
+  }
 }

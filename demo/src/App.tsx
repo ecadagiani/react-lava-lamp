@@ -1,9 +1,10 @@
 import { Leva } from 'leva';
-import { useEffect, useRef, useState } from 'react';
-import { LavaLamp } from 'react-lava-lamp';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { LavaLamp, type LavaLampMode } from 'react-lava-lamp';
 
 import { isDark } from './colors.ts';
-import { URL_OPTIONS } from './params.ts';
+import { ModeSwitch } from './ModeSwitch.tsx';
+import { URL_OPTIONS, writeModeParam } from './params.ts';
 import { toJsx } from './toJsx.ts';
 import { COPY_EVENT, useDemoControls } from './useDemoControls.ts';
 import { useRenderer } from './useRenderer.ts';
@@ -14,10 +15,17 @@ const IS_NARROW_SCREEN = window.matchMedia('(max-width: 767px)').matches;
 
 function App() {
   const [notice, setNotice] = useState<string>();
+  const [mode, setMode] = useState<LavaLampMode>(URL_OPTIONS.mode ?? 'auto');
   const lampRef = useRef<HTMLDivElement>(null);
   const renderer = useRenderer(lampRef);
 
-  const { background, props } = useDemoControls();
+  const { background, props } = useDemoControls(mode);
+  const dark = isDark(background);
+
+  const changeMode = (next: LavaLampMode) => {
+    setMode(next);
+    writeModeParam(next);
+  };
 
   // the copy button of the panel asks for the code of the current props
   useEffect(
@@ -56,7 +64,7 @@ function App() {
   );
 
   return (
-    <div className="page" style={{ background, color: isDark(background) ? '#f4f1ec' : '#1d1b19' }}>
+    <div className="page" style={{ '--page': background, '--ink': dark ? '#f4f1ec' : '#1d1b19' } as CSSProperties}>
       <Leva
         collapsed={IS_NARROW_SCREEN}
         hidden={!URL_OPTIONS.panel}
@@ -78,9 +86,12 @@ function App() {
         </main>
       )}
       {URL_OPTIONS.panel && (
-        <p className="status" aria-live="polite">
-          {notice ?? (renderer === 'nothing' ? 'Nothing drawn (reduced motion?)' : `Rendering in ${renderer}`)}
-        </p>
+        <div className="dock">
+          <p className="notice" aria-live="polite">
+            {notice}
+          </p>
+          <ModeSwitch mode={mode} onChange={changeMode} renderer={renderer} />
+        </div>
       )}
     </div>
   );

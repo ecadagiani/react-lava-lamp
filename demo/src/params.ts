@@ -4,7 +4,8 @@
  */
 const params = new URLSearchParams(window.location.search);
 
-const MODES = ['auto', '3d', '2d'] as const;
+/** The modes of the lamp, in the order of the mode switch. */
+export const MODES = ['auto', '3d', '2d'] as const;
 type Mode = (typeof MODES)[number];
 
 const modeParam = params.get('mode');
@@ -16,3 +17,11 @@ export const URL_OPTIONS = {
   mode: MODES.find((mode): mode is Mode => mode === modeParam),
   panel: params.get('panel') !== '0',
 };
+
+/** Writes the mode in the URL, without a new history entry, so the address shares the current setup. */
+export function writeModeParam(mode: Mode) {
+  const url = new URL(window.location.href);
+  if (mode === 'auto') url.searchParams.delete('mode');
+  else url.searchParams.set('mode', mode);
+  window.history.replaceState(window.history.state, '', url);
+}

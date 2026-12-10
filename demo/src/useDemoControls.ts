@@ -60,10 +60,10 @@ function toBalls(values: BallsValues & Values): LavaLampBall[] {
 }
 
 /**
- * The leva panel of the demo, and the props of the lamp it sets. Only the values that differ from the defaults of
- * the library become props.
+ * The leva panel of the demo, and the props of the lamp it sets, with the mode of the mode switch. Only the values
+ * that differ from the defaults of the library become props.
  */
-export function useDemoControls() {
+export function useDemoControls(mode: LavaLampMode) {
   const page = useControls('Page', PAGE_SCHEMA, { order: 0 });
   const balls = useControls(
     'Balls',
@@ -115,8 +115,7 @@ export function useDemoControls() {
     fogColor: changed(rendering3D.fog, '3D rendering.fog') ? rendering3D.fogColor : undefined,
     ground: changed(rendering3D.ground, '3D rendering.ground') ? rendering3D.groundColor : undefined,
     lightColor: changed(rendering3D.lightColor, '3D rendering.lightColor'),
-    // not changed(): the panel starts at the mode of the URL, the lamp at 'auto'
-    mode: page.mode === 'auto' ? undefined : (page.mode as LavaLampMode),
+    mode: mode === 'auto' ? undefined : mode,
     movement2d: readMovement(movement2D, 'Movement 2D'),
     movement3d: readMovement(movement3D, 'Movement 3D'),
     parallax: toggled(rendering3D.parallax, {

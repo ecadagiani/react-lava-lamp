@@ -19,9 +19,9 @@ import { URL_OPTIONS } from './params.ts';
 export const MAX_BALLS = 24;
 const PAGE_COLOR = '#f6f1ea';
 
+/** The mode is not in the panel: the mode switch of the page sets it. */
 export const PAGE_SCHEMA = {
   background: { label: 'page color', value: PAGE_COLOR },
-  mode: { options: ['auto', '3d', '2d'] as const, value: URL_OPTIONS.mode ?? 'auto' },
 };
 
 export const BALLS_SCHEMA = {

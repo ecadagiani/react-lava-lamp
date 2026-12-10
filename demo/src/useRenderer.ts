@@ -1,8 +1,11 @@
 import { type RefObject, useEffect, useState } from 'react';
 
+/** The renderer that draws the lamp, or nothing (reduced motion, or the 3D code still loading). */
+export type Renderer = '2D' | '3D' | 'nothing';
+
 /** Which renderer the lamp ended up with, read from its markup: a canvas in 3D, an SVG filter in 2D. */
-export function useRenderer(lampRef: RefObject<HTMLElement | null>): '2D' | '3D' | 'nothing' {
-  const [renderer, setRenderer] = useState<'2D' | '3D' | 'nothing'>('nothing');
+export function useRenderer(lampRef: RefObject<HTMLElement | null>): Renderer {
+  const [renderer, setRenderer] = useState<Renderer>('nothing');
 
   useEffect(
     function watchTheLamp() {
