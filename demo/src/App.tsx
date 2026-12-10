@@ -9,6 +9,8 @@ import { COPY_EVENT, useDemoControls } from './useDemoControls.ts';
 import { useRenderer } from './useRenderer.ts';
 
 const REPOSITORY = 'https://github.com/ecadagiani/react-lava-lamp';
+/** On a narrow screen, the open panel would hide the lamp: it starts collapsed there. */
+const IS_NARROW_SCREEN = window.matchMedia('(max-width: 767px)').matches;
 
 function App() {
   const [notice, setNotice] = useState<string>();
@@ -55,7 +57,11 @@ function App() {
 
   return (
     <div className="page" style={{ background, color: isDark(background) ? '#f4f1ec' : '#1d1b19' }}>
-      <Leva hidden={!URL_OPTIONS.panel} theme={{ sizes: { controlWidth: '150px', rootWidth: '320px' } }} />
+      <Leva
+        collapsed={IS_NARROW_SCREEN}
+        hidden={!URL_OPTIONS.panel}
+        theme={{ sizes: { controlWidth: '150px', rootWidth: '320px' } }}
+      />
       {/* the lamp fills the fixed layer behind the content */}
       <div className="lamp" ref={lampRef}>
         <LavaLamp {...props} />
