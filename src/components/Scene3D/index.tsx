@@ -76,8 +76,9 @@ function Scene3D({
       {fogColor !== undefined && <fog args={[fogColor, 5, 60]} attach="fog" />}
       {environment === undefined && <RoomLight />}
       {typeof environment === 'string' && (
-        // a missing image leaves the balls lit by the lights alone, instead of dropping the scene for the 2D lamp
-        <ErrorBoundary fallback={null}>
+        // a missing image leaves the balls lit by the lights alone, instead of dropping the scene for the 2D lamp;
+        // a new URL is tried again
+        <ErrorBoundary fallback={null} key={environment}>
           <Suspense fallback={null}>
             <Environment files={environment} />
           </Suspense>
