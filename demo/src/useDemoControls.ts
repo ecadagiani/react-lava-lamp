@@ -1,16 +1,10 @@
 import { button, levaStore, useControls } from 'leva';
-import {
-  DEFAULT_MOVEMENT_2D,
-  DEFAULT_MOVEMENT_3D,
-  type LavaLampBall,
-  type LavaLampMode,
-  type LavaLampProps,
-  type MovementOptions,
-} from 'react-lava-lamp';
+import { DEFAULT_RENDER_3D, type LavaLampBall, type LavaLampMode, type LavaLampProps } from 'react-lava-lamp';
 
 import { getHueColor } from './colors.ts';
 import {
   BALLS_SCHEMA,
+  changed,
   DEFAULT_VALUES,
   MAX_BALLS,
   MOVEMENT_2D_SCHEMA,
@@ -19,6 +13,7 @@ import {
   readMovement,
   RENDERING_2D_SCHEMA,
   RENDERING_3D_SCHEMA,
+  toggled,
 } from './schema.ts';
 
 type Values = Record<string, unknown>;
@@ -30,17 +25,6 @@ const setCount = (change: number) => {
   const count = Number(levaStore.get('Balls.count'));
   levaStore.setValueAtPath('Balls.count', Math.min(Math.max(count + change, 1), MAX_BALLS), false);
 };
-
-/** The options of the movement that differ from the defaults: the lamp gets only those, as a page would write it. */
-function movementOverrides(movement: MovementOptions, defaults: Readonly<MovementOptions>) {
-  const overrides = Object.fromEntries(
-    Object.entries(movement).filter(([option, value]) => value !== defaults[option as keyof MovementOptions]),
-  ) as Partial<MovementOptions>;
-  return Object.keys(overrides).length > 0 ? overrides : undefined;
-}
-
-/** A value, or undefined when it is the default: the props then show only what the panel changed. */
-const changed = <T>(value: T, path: string): T | undefined => (value === DEFAULT_VALUES[path] ? undefined : value);
 
 /** The values of the Balls folder, but the per-ball colors (ball0, ball1…). */
 type BallsValues = {
@@ -56,12 +40,13 @@ type BallsValues = {
 
 function toBalls(values: BallsValues & Values): LavaLampBall[] {
   const { baseColor, colorMode, count, hueVariation, size2d, spawnMode, strength, subtract } = values;
+  // the options left at their default stay undefined: the copied code leaves them out
   return Array.from({ length: count }, (_, index) => ({
     color: colorMode === 'hue' ? getHueColor(baseColor, hueVariation, index) : String(values[`ball${index}`]),
-    ...(size2d > 0 && { size: size2d }),
-    ...(spawnMode !== 'inside' && { spawnMode }),
-    ...(strength !== DEFAULT_VALUES['Balls.strength'] && { strength }),
-    ...(subtract !== DEFAULT_VALUES['Balls.subtract'] && { subtract }),
+    size: changed(size2d, 'Balls.size2d'),
+    spawnMode: changed(spawnMode, 'Balls.spawnMode'),
+    strength: changed(strength, 'Balls.strength'),
+    subtract: changed(subtract, 'Balls.subtract'),
   }));
 }
 
@@ -89,28 +74,28 @@ export function useDemoControls() {
   const rendering2D = useControls('2D rendering', RENDERING_2D_SCHEMA, { collapsed: true, order: 4 });
   const movement2D = useControls('Movement 2D', MOVEMENT_2D_SCHEMA, { collapsed: true, order: 5 }) as Values;
 
+  const dprMax = changed(rendering3D.dprMax, '3D rendering.dprMax');
   const props: LavaLampProps = {
     balls: toBalls(balls),
     blur: changed(rendering2D.blur, '2D rendering.blur'),
-    dpr: rendering3D.dprMax === 1.5 ? undefined : [Math.min(1, rendering3D.dprMax), rendering3D.dprMax],
-    environment: rendering3D.environment === 'none' ? false : undefined,
-    fogColor: rendering3D.fog ? rendering3D.fogColor : undefined,
+    dpr: dprMax === undefined ? undefined : [Math.min(DEFAULT_RENDER_3D.dpr[0], dprMax), dprMax],
+    environment: changed(rendering3D.environment, '3D rendering.environment') === 'none' ? false : undefined,
+    fogColor: changed(rendering3D.fog, '3D rendering.fog') ? rendering3D.fogColor : undefined,
     lightColor: changed(rendering3D.lightColor, '3D rendering.lightColor'),
+    // not changed(): the panel starts at the mode of the URL, the lamp at 'auto'
     mode: page.mode === 'auto' ? undefined : (page.mode as LavaLampMode),
-    movement3d: movementOverrides(readMovement(movement3D, '3d'), DEFAULT_MOVEMENT_3D),
-    movement2d: movementOverrides(readMovement(movement2D, '2d'), DEFAULT_MOVEMENT_2D),
-    parallax: rendering3D.parallax
-      ? rendering3D.pointer === 0.1 && rendering3D.gyroscope === 1
-        ? undefined
-        : { gyroscope: rendering3D.gyroscope, pointer: rendering3D.pointer }
-      : false,
+    movement2d: readMovement(movement2D, 'Movement 2D'),
+    movement3d: readMovement(movement3D, 'Movement 3D'),
+    parallax: toggled(rendering3D.parallax, {
+      gyroscope: changed(rendering3D.gyroscope, '3D rendering.gyroscope'),
+      pointer: changed(rendering3D.pointer, '3D rendering.pointer'),
+    }),
     resolution: changed(rendering3D.resolution, '3D rendering.resolution'),
     roughness: changed(rendering3D.roughness, '3D rendering.roughness'),
-    shadow: rendering3D.shadow
-      ? rendering3D.shadowColor === '#251005' && rendering3D.shadowOpacity === 0.25
-        ? undefined
-        : { color: rendering3D.shadowColor, opacity: rendering3D.shadowOpacity }
-      : false,
+    shadow: toggled(rendering3D.shadow, {
+      color: changed(rendering3D.shadowColor, '3D rendering.shadowColor'),
+      opacity: changed(rendering3D.shadowOpacity, '3D rendering.shadowOpacity'),
+    }),
   };
 
   useControls(

@@ -1,15 +1,26 @@
-import { DEFAULT_MOVEMENT_2D, DEFAULT_MOVEMENT_3D, type MovementOptions } from 'react-lava-lamp';
+import {
+  DEFAULT_MOVEMENT_2D,
+  DEFAULT_MOVEMENT_3D,
+  DEFAULT_RENDER_2D,
+  DEFAULT_RENDER_3D,
+  type MovementOptions,
+} from 'react-lava-lamp';
 
+// the library's own guess, kept out of its public API: the default resolution of the panel matches the lamp's
+import { isMobileUserAgent } from '../../src/utils/device.ts';
 import { getPaletteColor } from './colors.ts';
 import { URL_OPTIONS } from './params.ts';
 
-/** The leva folders and their inputs. Every key is unique across the panel, as leva requires. */
+/**
+ * The leva folders and their inputs. Every key is unique across the panel, as leva requires. The inputs start at the
+ * defaults of the library, so an input left alone becomes no prop.
+ */
 
 export const MAX_BALLS = 24;
-const IS_MOBILE = /Mobi|Android/i.test(navigator.userAgent);
+const PAGE_COLOR = '#f6f1ea';
 
 export const PAGE_SCHEMA = {
-  background: { label: 'page color', value: '#f6f1ea' },
+  background: { label: 'page color', value: PAGE_COLOR },
   mode: { options: ['auto', '3d', '2d'] as const, value: URL_OPTIONS.mode ?? 'auto' },
 };
 
@@ -24,8 +35,20 @@ export const BALLS_SCHEMA = {
       { label: `ball ${index + 1}`, render: isBallShown(index), value: getPaletteColor(index) },
     ]),
   ),
-  strength: { hint: '3D: the size of the balls', max: 1.2, min: 0.05, step: 0.01, value: 0.4 },
-  subtract: { hint: '3D: higher is a smaller, sharper ball', max: 40, min: 2, step: 0.5, value: 15 },
+  strength: {
+    hint: '3D: the size of the balls',
+    max: 1.2,
+    min: 0.05,
+    step: 0.01,
+    value: DEFAULT_RENDER_3D.ball.strength,
+  },
+  subtract: {
+    hint: '3D: higher is a smaller, sharper ball',
+    max: 40,
+    min: 2,
+    step: 0.5,
+    value: DEFAULT_RENDER_3D.ball.subtract,
+  },
   size2d: {
     hint: '2D: the size of the blobs, in px (0: varied)',
     label: 'size (2D)',
@@ -46,29 +69,41 @@ function isBallShown(index: number) {
 }
 
 export const RENDERING_3D_SCHEMA = {
-  resolution: { max: 160, min: 20, step: 2, value: IS_MOBILE ? 60 : 100 },
-  roughness: { max: 1, min: 0, step: 0.01, value: 1 },
-  lightColor: { label: 'light color', value: '#ffffff' },
+  resolution: {
+    max: 160,
+    min: 20,
+    step: 2,
+    value: DEFAULT_RENDER_3D.resolution[isMobileUserAgent() ? 'mobile' : 'desktop'],
+  },
+  roughness: { max: 1, min: 0, step: 0.01, value: DEFAULT_RENDER_3D.roughness },
+  lightColor: { label: 'light color', value: DEFAULT_RENDER_3D.lightColor },
   environment: { options: { 'studio (built in)': 'studio', none: 'none' }, value: 'studio' },
   fog: false,
   fogColor: {
     label: 'fog color',
     render: (get: (path: string) => unknown) => get('3D rendering.fog') === true,
-    value: '#f6f1ea',
+    value: PAGE_COLOR,
   },
   shadow: true,
-  shadowColor: { label: 'shadow color', render: isShadowOn, value: '#251005' },
-  shadowOpacity: { label: 'shadow opacity', max: 1, min: 0, render: isShadowOn, step: 0.01, value: 0.25 },
+  shadowColor: { label: 'shadow color', render: isShadowOn, value: DEFAULT_RENDER_3D.shadow.color },
+  shadowOpacity: {
+    label: 'shadow opacity',
+    max: 1,
+    min: 0,
+    render: isShadowOn,
+    step: 0.01,
+    value: DEFAULT_RENDER_3D.shadow.opacity,
+  },
   parallax: true,
-  pointer: { max: 1, min: 0, render: isParallaxOn, step: 0.01, value: 0.1 },
-  gyroscope: { max: 3, min: 0, render: isParallaxOn, step: 0.05, value: 1 },
+  pointer: { max: 1, min: 0, render: isParallaxOn, step: 0.01, value: DEFAULT_RENDER_3D.parallax.pointer },
+  gyroscope: { max: 3, min: 0, render: isParallaxOn, step: 0.05, value: DEFAULT_RENDER_3D.parallax.gyroscope },
   dprMax: {
     hint: 'the highest device pixel ratio of the canvas',
     label: 'max dpr',
     max: 3,
     min: 0.5,
     step: 0.25,
-    value: 1.5,
+    value: DEFAULT_RENDER_3D.dpr[1],
   },
 };
 
@@ -81,7 +116,7 @@ function isParallaxOn(get: (path: string) => unknown) {
 }
 
 export const RENDERING_2D_SCHEMA = {
-  blur: { max: 40, min: 0, step: 1, value: 10 },
+  blur: { max: 40, min: 0, step: 1, value: DEFAULT_RENDER_2D.blur },
 };
 
 type NumberOption = Exclude<keyof MovementOptions, 'center' | 'clampToEdges' | 'edges'>;
@@ -143,23 +178,6 @@ function movementSchema(
   } as Record<string, { label: string; value: boolean | number }>;
 }
 
-/** The movement options set in a folder of the panel, as the lamp takes them. */
-export function readMovement(values: Record<string, unknown>, prefix: '2d' | '3d'): MovementOptions {
-  const [key, ranges, defaults] =
-    prefix === '3d'
-      ? (['m3', RANGES_3D, DEFAULT_MOVEMENT_3D] as const)
-      : (['m2', RANGES_2D, DEFAULT_MOVEMENT_2D] as const);
-  const numbers = Object.entries(ranges).map(([option, { exponent }]) => [
-    option,
-    fromUnit(Number(values[movementKey(key, option as NumberOption)]), exponent),
-  ]);
-  return {
-    ...defaults,
-    ...(Object.fromEntries(numbers) as Record<NumberOption, number>),
-    clampToEdges: values[movementKey(key, 'clampToEdges')] === true,
-  };
-}
-
 export const MOVEMENT_3D_SCHEMA = movementSchema('m3', DEFAULT_MOVEMENT_3D, RANGES_3D);
 export const MOVEMENT_2D_SCHEMA = movementSchema('m2', DEFAULT_MOVEMENT_2D, RANGES_2D);
 
@@ -179,3 +197,36 @@ export const DEFAULT_VALUES: Record<string, unknown> = Object.fromEntries(
     ]),
   ),
 );
+
+/** A value of the panel, or undefined when it is the default: the props then show only what the panel changed. */
+export const changed = <T>(value: T, path: string): T | undefined =>
+  value === DEFAULT_VALUES[path] ? undefined : value;
+
+/**
+ * The options of a feature that is on by default, as its prop: false when off, the changed options when on, undefined
+ * when none changed.
+ */
+export function toggled<T extends Record<string, unknown>>(on: boolean, options: T): false | T | undefined {
+  if (!on) return false;
+  return Object.values(options).some((option) => option !== undefined) ? options : undefined;
+}
+
+/** The movement options changed in a folder of the panel, as the lamp takes them, or undefined when none changed. */
+export function readMovement(
+  values: Record<string, unknown>,
+  folder: 'Movement 2D' | 'Movement 3D',
+): Partial<MovementOptions> | undefined {
+  const [prefix, ranges] = folder === 'Movement 3D' ? (['m3', RANGES_3D] as const) : (['m2', RANGES_2D] as const);
+  const read = (option: keyof MovementOptions) => {
+    const key = movementKey(prefix, option);
+    return changed(values[key], `${folder}.${key}`);
+  };
+  const overrides: Partial<MovementOptions> = {};
+  for (const [option, { exponent }] of Object.entries(ranges) as [NumberOption, NumberRange][]) {
+    const display = read(option);
+    if (display !== undefined) overrides[option] = fromUnit(Number(display), exponent);
+  }
+  const clampToEdges = read('clampToEdges');
+  if (clampToEdges !== undefined) overrides.clampToEdges = clampToEdges === true;
+  return Object.keys(overrides).length > 0 ? overrides : undefined;
+}
