@@ -32,6 +32,7 @@ type BallsValues = {
   colorMode: 'hue' | 'perBall';
   count: number;
   hueVariation: number;
+  singleColor2d: boolean;
   size2d: number;
   spawnMode: NonNullable<LavaLampBall['spawnMode']>;
   strength: number;
@@ -39,10 +40,14 @@ type BallsValues = {
 };
 
 function toBalls(values: BallsValues & Values): LavaLampBall[] {
-  const { baseColor, colorMode, count, hueVariation, size2d, spawnMode, strength, subtract } = values;
+  const { baseColor, colorMode, count, hueVariation, singleColor2d, size2d, spawnMode, strength, subtract } = values;
+  const colorOf = (index: number) =>
+    colorMode === 'hue' ? getHueColor(baseColor, hueVariation, index) : String(values[`ball${index}`]);
+  const color2d = colorMode === 'hue' ? baseColor : colorOf(0);
   // the options left at their default stay undefined: the copied code leaves them out
   return Array.from({ length: count }, (_, index) => ({
-    color: colorMode === 'hue' ? getHueColor(baseColor, hueVariation, index) : String(values[`ball${index}`]),
+    color: colorOf(index),
+    color2d: singleColor2d && color2d !== colorOf(index) ? color2d : undefined,
     size: changed(size2d, 'Balls.size2d'),
     spawnMode: changed(spawnMode, 'Balls.spawnMode'),
     strength: changed(strength, 'Balls.strength'),

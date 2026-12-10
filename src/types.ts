@@ -9,6 +9,11 @@ export type { Vector3Like } from './utils/vector3.js';
 export type LavaLampBall = {
   /** A CSS color. */
   color: string;
+  /**
+   * 2D only: the color of the blob, in place of `color`. The goo filter melts blobs of different colors with sharp
+   * seams: give the blobs one color in 2D, and keep the varied colors for the 3D balls. Default: `color`.
+   */
+  color2d?: string | undefined;
   /** 2D only: the width and height of the blob, in pixels. Default: between 100 and 300, varied by the ball's index. */
   size?: number | undefined;
   /** Where the ball appears. Default: `'inside'`. */

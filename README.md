@@ -112,6 +112,7 @@ type LavaLampBall = {
   strength?: number; // 3D only, default 0.4
   subtract?: number; // 3D only, default 15
   size?: number; // 2D only, in px
+  color2d?: string; // 2D only, default: color
 };
 ```
 
@@ -119,6 +120,7 @@ type LavaLampBall = {
 - `strength`: size of the ball in the marching cubes field. It is also its size in the movement maths (edges and bounces).
 - `subtract`: how fast the field of the ball fades. Higher is a smaller, sharper ball.
 - `size`: width and height of the 2D blob. Default: between 100 and 300 px, varied by the index of the ball.
+- `color2d`: color of the 2D blob, in place of `color`. The goo filter melts blobs of different colors with sharp seams: give every ball the same `color2d` to keep varied colors in 3D and one color in 2D.
 
 Adding or removing a ball keeps the others where they are. A ball is identified by its index.
 
@@ -169,7 +171,7 @@ With `mode="auto"` (the default), the lamp:
 
 The 2D lamp is also exported on its own as `LavaLamp2D`. It takes `balls`, `blur`, `className`, `style` and `movement`, the overrides of the 2D movement (`movement2d` on `LavaLamp`).
 
-The 2D blobs take the `color`, `size` and `spawnMode` of each ball. The goo filter melts blobs of different colors with sharp seams: one hue with small variations looks best.
+The 2D blobs take the `color` (or `color2d`), `size` and `spawnMode` of each ball. The goo filter melts blobs of different colors with sharp seams: one color, or one hue with small variations, looks best.
 
 ## Reduced motion
 

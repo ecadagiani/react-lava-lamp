@@ -58,6 +58,11 @@ export const BALLS_SCHEMA = {
     value: 0,
   },
   spawnMode: { label: 'spawn mode', options: ['inside', 'center', 'outside'] as const, value: 'inside' },
+  singleColor2d: {
+    hint: '2D: every blob takes the base color (the color of ball 1 per ball), as the goo filter shows seams between colors',
+    label: 'single color in 2D',
+    value: false,
+  },
 };
 
 function isHueMode(get: (path: string) => unknown) {

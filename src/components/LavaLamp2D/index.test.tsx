@@ -35,6 +35,14 @@ describe('LavaLamp2D', () => {
     expect(parseFloat(blobs[1]?.style.left ?? '')).toBeCloseTo(50, 0);
   });
 
+  it('paints a blob with the 2D color of its ball, or its color', () => {
+    const { container } = render(<LavaLamp2D balls={[{ color: 'red', color2d: 'blue' }, { color: 'teal' }]} />);
+    const [first, second] = getBlobs(container);
+
+    expect(first?.style.background).toBe('blue');
+    expect(second?.style.background).toBe('teal');
+  });
+
   it('moves the blobs 100 steps a second, whatever the frame rate', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.3); // spawns at 30%, heading to the top left corner
     const { container } = render(<LavaLamp2D balls={[{ color: 'red' }]} />);

@@ -25,7 +25,7 @@ const blobStyle = (ball: LavaLampBall, index: number): CSSProperties => {
   const size = ball.size ?? getDefaultSize2D(index);
   return {
     animation: `${WOBBLE_ANIMATION} ${WOBBLE_SPEED}s ease-in-out alternate infinite`,
-    background: ball.color,
+    background: ball.color2d ?? ball.color,
     borderRadius: '50%',
     height: size,
     position: 'absolute',
