@@ -20,7 +20,7 @@ export type Scene3DProps = Omit<LavaLampProps, 'blur' | 'className' | 'mode' | '
 
 /**
  * The 3D lava lamp: three.js, loaded in a chunk of its own (components/LavaLamp), so import it only with import().
- * Transparent: no background color, the floor shows only the shadow. It throws when WebGL fails: the parent shows
+ * Transparent by default: no background color, the floor shows only the shadow. It throws when WebGL fails: the parent shows
  * the 2D lamp.
  */
 function Scene3D({
@@ -28,6 +28,7 @@ function Scene3D({
   dpr = DEFAULT_RENDER_3D.dpr,
   environment,
   fogColor,
+  ground = false,
   lightColor = DEFAULT_RENDER_3D.lightColor,
   movement3d,
   parallax,
@@ -59,7 +60,7 @@ function Scene3D({
         </ErrorBoundary>
       )}
       <Lights castShadow={shadowOptions !== null} color={lightColor} />
-      {shadowOptions && <Ground color={shadowOptions.color} opacity={shadowOptions.opacity} />}
+      <Ground color={ground === false ? null : ground} shadow={shadowOptions} />
       {parallaxOptions && (
         <CameraController
           gyroscopeSensitivity={parallaxOptions.gyroscope}

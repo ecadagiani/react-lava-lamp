@@ -64,6 +64,11 @@ export type LavaLampProps = Omit<LavaLamp2DProps, 'movement'> & {
   environment?: false | string | undefined;
   /** 3D: a CSS color for a distance fog (near 5, far 60), usually the color of the page. Default: no fog. */
   fogColor?: string | undefined;
+  /**
+   * 3D: a CSS color for an opaque floor under the balls, lit by the scene and faded by the fog: a soft horizon line.
+   * Usually the color of the page, with `fogColor`. Default: `false`, no floor: the lamp is transparent.
+   */
+  ground?: false | string | undefined;
   /** 3D: the color of the lights. Default: `'#ffffff'`. */
   lightColor?: string | undefined;
   /**
@@ -82,6 +87,6 @@ export type LavaLampProps = Omit<LavaLamp2DProps, 'movement'> & {
   resolution?: number | undefined;
   /** 3D: the roughness of the balls' material, 0 (glossy) to 1 (matte). Default: `1`. */
   roughness?: number | undefined;
-  /** 3D: the soft shadow on an invisible floor. `false` to remove it. Default: `true`. */
+  /** 3D: the soft shadow on the floor, invisible but with `ground`. `false` to remove it. Default: `true`. */
   shadow?: boolean | ShadowOptions | undefined;
 };

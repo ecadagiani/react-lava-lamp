@@ -81,6 +81,7 @@ export function useDemoControls() {
     dpr: dprMax === undefined ? undefined : [Math.min(DEFAULT_RENDER_3D.dpr[0], dprMax), dprMax],
     environment: changed(rendering3D.environment, '3D rendering.environment') === 'none' ? false : undefined,
     fogColor: changed(rendering3D.fog, '3D rendering.fog') ? rendering3D.fogColor : undefined,
+    ground: changed(rendering3D.ground, '3D rendering.ground') ? rendering3D.groundColor : undefined,
     lightColor: changed(rendering3D.lightColor, '3D rendering.lightColor'),
     // not changed(): the panel starts at the mode of the URL, the lamp at 'auto'
     mode: page.mode === 'auto' ? undefined : (page.mode as LavaLampMode),

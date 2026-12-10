@@ -10,7 +10,7 @@ A transparent lava lamp background for React. Moving meta-balls in 3D (three.js 
 
 - **3D meta-balls** that melt into each other, rendered with [@react-three/fiber](https://github.com/pmndrs/react-three-fiber) and the marching cubes of [drei](https://github.com/pmndrs/drei).
 - **2D fallback** without three.js, when the browser has no WebGL 2, when the 3D code fails to load, or when the 3D scene throws.
-- **Transparent**: no background. The lamp sits over whatever your page paints. Only the soft shadow of the balls shows on an invisible floor.
+- **Transparent** by default: no background. The lamp sits over whatever your page paints. Only the soft shadow of the balls shows on an invisible floor, unless you give it a lit floor (`ground`) for a soft horizon line.
 - **Lazy 3D**: the 3D code is a separate chunk, loaded with `import()`. A page that draws in 2D never downloads three.js.
 - **Respects `prefers-reduced-motion`**, **SSR-safe**, fully typed, no runtime dependencies.
 
@@ -75,7 +75,8 @@ All props are optional.
 | `lightColor`  | `string`                                              | `'#ffffff'`                           | 3D: color of the lights.                                                                                       |
 | `fogColor`    | `string`                                              | no fog                                | 3D: color of a distance fog (near 5, far 60). Use your page color.                                             |
 | `environment` | `string \| false`                                     | built-in studio light                 | 3D: URL of an equirectangular `.hdr` image to light the balls, or `false` for the lights alone (darker balls). |
-| `shadow`      | `boolean \| { color?: string; opacity?: number }`     | `{ color: '#251005', opacity: 0.25 }` | 3D: soft shadow on an invisible floor. `false` removes it.                                                     |
+| `ground`      | `string \| false`                                     | `false`                               | 3D: color of an opaque floor, lit and faded by the fog: a soft horizon line. See [Floor](#floor).              |
+| `shadow`      | `boolean \| { color?: string; opacity?: number }`     | `{ color: '#251005', opacity: 0.25 }` | 3D: soft shadow on the floor, invisible unless `ground` is set. `false` removes it.                            |
 | `parallax`    | `boolean \| { pointer?: number; gyroscope?: number }` | `{ pointer: 0.1, gyroscope: 1 }`      | 3D: the camera follows the pointer (desktop) or the tilt of the phone. `false` keeps it still.                 |
 | `dpr`         | `number \| [number, number]`                          | `[1, 1.5]`                            | 3D: device pixel ratio of the canvas, or its `[min, max]` range.                                               |
 | `blur`        | `number`                                              | `10`                                  | 2D: `stdDeviation` of the goo filter blur. Higher melts the blobs together more.                               |
@@ -91,6 +92,16 @@ import { DEFAULT_RENDER_3D, LavaLamp } from 'react-lava-lamp';
 ```
 
 The built-in studio light is three's `RoomEnvironment`, rendered once on the GPU. Nothing is downloaded. A failing `environment` URL leaves the balls lit by the lights alone.
+
+## Floor
+
+By default the floor is invisible: only the shadow of the balls shows on it, and the page shows through. Give `ground` a color, usually your page color with the same `fogColor`, to draw an opaque floor under the balls. The scene lights it, and the fog fades it into the distance, which draws a soft horizon line:
+
+```tsx
+<LavaLamp fogColor="#bfe3f2" ground="#bfe3f2" />
+```
+
+The floor is a plane of 500 × 500 units, just under the balls. The lamp is then no longer transparent below the horizon.
 
 ## Balls
 

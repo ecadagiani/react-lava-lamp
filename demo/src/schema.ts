@@ -84,6 +84,12 @@ export const RENDERING_3D_SCHEMA = {
     render: (get: (path: string) => unknown) => get('3D rendering.fog') === true,
     value: PAGE_COLOR,
   },
+  ground: { hint: 'an opaque floor, lit, faded by the fog: a soft horizon line', value: false },
+  groundColor: {
+    label: 'ground color',
+    render: (get: (path: string) => unknown) => get('3D rendering.ground') === true,
+    value: PAGE_COLOR,
+  },
   shadow: true,
   shadowColor: { label: 'shadow color', render: isShadowOn, value: DEFAULT_RENDER_3D.shadow.color },
   shadowOpacity: {
