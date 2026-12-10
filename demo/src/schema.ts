@@ -85,12 +85,14 @@ export const RENDERING_3D_SCHEMA = {
   environment: { options: { 'studio (built in)': 'studio', none: 'none' }, value: 'studio' },
   fog: false,
   fogColor: {
+    hint: 'follows the page color until you change it',
     label: 'fog color',
     render: (get: (path: string) => unknown) => get('3D rendering.fog') === true,
     value: PAGE_COLOR,
   },
-  ground: { hint: 'an opaque floor, lit, faded by the fog: a soft horizon line', value: false },
+  ground: { hint: 'an opaque floor, lit, faded by the fog (turned on with it): a soft horizon line', value: false },
   groundColor: {
+    hint: 'follows the page color until you change it',
     label: 'ground color',
     render: (get: (path: string) => unknown) => get('3D rendering.ground') === true,
     value: PAGE_COLOR,

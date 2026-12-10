@@ -1,4 +1,5 @@
 import { button, levaStore, useControls } from 'leva';
+import { useEffect, useRef } from 'react';
 import { DEFAULT_RENDER_3D, type LavaLampBall, type LavaLampMode, type LavaLampProps } from 'react-lava-lamp';
 
 import { getHueColor } from './colors.ts';
@@ -20,6 +21,9 @@ type Values = Record<string, unknown>;
 
 /** Sent on window by the "copy props as JSX" button. */
 export const COPY_EVENT = 'lava-lamp-demo:copy';
+
+/** The inputs that take the page color, until the visitor changes them. */
+const PAGE_COLORED = ['3D rendering.fogColor', '3D rendering.groundColor'];
 
 const setCount = (change: number) => {
   const count = Number(levaStore.get('Balls.count'));
@@ -78,6 +82,29 @@ export function useDemoControls() {
   const movement3D = useControls('Movement 3D', MOVEMENT_3D_SCHEMA, { collapsed: true, order: 3 }) as Values;
   const rendering2D = useControls('2D rendering', RENDERING_2D_SCHEMA, { collapsed: true, order: 4 });
   const movement2D = useControls('Movement 2D', MOVEMENT_2D_SCHEMA, { collapsed: true, order: 5 }) as Values;
+
+  // the floor fades into the fog: turning it on turns the fog on (which can then be turned off)
+  const { ground } = rendering3D;
+  useEffect(
+    function turnTheFogOnWithTheGround() {
+      if (ground) levaStore.setValueAtPath('3D rendering.fog', true, false);
+    },
+    [ground],
+  );
+
+  // the fog and the floor blend into the page: they follow its color, unless they were given another one
+  const backgroundRef = useRef(page.background);
+  useEffect(
+    function followThePageColor() {
+      const previous = backgroundRef.current;
+      if (previous === page.background) return;
+      backgroundRef.current = page.background;
+      for (const path of PAGE_COLORED) {
+        if (levaStore.get(path) === previous) levaStore.setValueAtPath(path, page.background, false);
+      }
+    },
+    [page.background],
+  );
 
   const dprMax = changed(rendering3D.dprMax, '3D rendering.dprMax');
   const props: LavaLampProps = {
