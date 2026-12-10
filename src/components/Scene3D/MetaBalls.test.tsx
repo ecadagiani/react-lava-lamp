@@ -1,9 +1,9 @@
 import type { ReactNode, Ref } from 'react';
-import type { Group, Vector3 } from 'three';
+import type { Group, Mesh, Vector3 } from 'three';
 
 import { render } from '@testing-library/react';
 import { Children, isValidElement } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as MetaBallMovement from '../../utils/metaBallMovement.js';
 import type { MetaBallConfig } from './MetaBalls.js';
@@ -13,13 +13,15 @@ import { calculateMetaBallMovement } from '../../utils/metaBallMovement.js';
 
 type FrameCallback = (state: { clock: { getElapsedTime: () => number } }) => void;
 
-const { frameCallbacks, groups, loopStarts } = vi.hoisted(() => ({
+const { frameCallbacks, groups, loopStarts, meshes } = vi.hoisted(() => ({
   /** The useFrame callbacks of the mounted components, run by frame(). */
   frameCallbacks: new Set<{ current: FrameCallback }>(),
   /** The three.js group of each MarchingCube, in the order they mounted. */
   groups: [] as Group[],
   /** The positions of the groups each time a ball joined the frame loop, in the order they joined. */
   loopStarts: [] as Vector3[][],
+  /** The three.js mesh of each MarchingCubes, in the order they were built. */
+  meshes: [] as Mesh[],
 }));
 
 // fiber: only the frame loop, run by the test
@@ -43,10 +45,11 @@ vi.mock('@react-three/fiber', async () => {
   };
 });
 
-// drei: the marching cubes render the balls only (no three.js elements in the DOM), each ball a real three.js group
+// drei: the marching cubes render their function children only (no three.js material in the DOM), in a div that stands
+// for their three.js mesh, built again for a new resolution like drei's; each ball a real three.js group
 vi.mock('@react-three/drei', async () => {
-  const { useImperativeHandle, useState } = await import('react');
-  const { Group: ThreeGroup } = await import('three');
+  const { useImperativeHandle, useMemo, useState } = await import('react');
+  const { BufferGeometry, Group: ThreeGroup, Mesh: ThreeMesh, MeshStandardMaterial } = await import('three');
   return {
     MarchingCube: ({ ref }: { ref: Ref<Group> }) => {
       const [group] = useState(() => {
@@ -57,9 +60,35 @@ vi.mock('@react-three/drei', async () => {
       useImperativeHandle(ref, () => group, [group]);
       return null;
     },
-    MarchingCubes: ({ children }: { children: ReactNode }) =>
-      Children.toArray(children).filter((child) => isValidElement(child) && typeof child.type === 'function'),
+    MarchingCubes: ({ children, resolution }: { children: ReactNode; resolution: number }) => {
+      const mesh = useMemo(() => {
+        const created = new ThreeMesh(new BufferGeometry(), new MeshStandardMaterial());
+        created.name = `resolution ${resolution}`;
+        meshes.push(created);
+        return created;
+      }, [resolution]);
+      return (
+        // its index, not its uuid: three draws the uuid with Math.random, which some tests fix
+        <div data-mesh={meshes.indexOf(mesh)}>
+          {Children.toArray(children).filter((child) => isValidElement(child) && typeof child.type === 'function')}
+        </div>
+      );
+    },
   };
+});
+
+// the three.js parent of a three.js element rendered in the DOM (a <group>): the mesh of the marching cubes around it
+beforeAll(() => {
+  Object.defineProperty(HTMLUnknownElement.prototype, 'parent', {
+    configurable: true,
+    get(this: HTMLUnknownElement) {
+      const index = this.closest<HTMLElement>('[data-mesh]')?.dataset['mesh'];
+      return index === undefined ? null : meshes[Number(index)];
+    },
+  });
+});
+afterAll(() => {
+  Reflect.deleteProperty(HTMLUnknownElement.prototype, 'parent');
 });
 
 vi.mock('../../utils/metaBallMovement.js', async (importOriginal) => {
@@ -79,19 +108,26 @@ function frame() {
 }
 
 const BALL: MetaBallConfig = { color: 'red', spawnMode: 'inside', strength: 0.4, subtract: 15 };
-const renderBalls = (count: number) => (
+const renderBalls = (count: number, resolution = 20) => (
   <MetaBalls
     castShadow={false}
     metaBalls={Array.from({ length: count }, () => BALL)}
     options={DEFAULT_MOVEMENT_3D}
-    resolution={20}
+    resolution={resolution}
     roughness={1}
   />
 );
 
+/** Spies on the disposal of the geometry and of the material of a mesh. */
+function spyOnDispose(mesh: Mesh | undefined) {
+  if (!mesh || Array.isArray(mesh.material)) throw new TypeError('Expected a mesh with one material');
+  return { geometry: vi.spyOn(mesh.geometry, 'dispose'), material: vi.spyOn(mesh.material, 'dispose') };
+}
+
 beforeEach(() => {
   groups.length = 0;
   loopStarts.length = 0;
+  meshes.length = 0;
   time = 0;
 });
 
@@ -106,6 +142,29 @@ describe('MetaBalls', () => {
     loopStarts.forEach((positions, index) => {
       expect(positions[index]?.x).toBeCloseTo(0.52); // 0.9 between -0.65 and 0.65
     });
+  });
+
+  it('frees the mesh of the old grid and respawns the balls when the resolution changes', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.9);
+    const { rerender, unmount } = render(renderBalls(3, 20));
+    frame();
+    const firstDispose = spyOnDispose(meshes[0]);
+
+    rerender(renderBalls(3, 40));
+
+    expect(meshes).toHaveLength(2);
+    expect(firstDispose.geometry).toHaveBeenCalledOnce();
+    expect(firstDispose.material).toHaveBeenCalledOnce();
+    // three new balls, at their spawn point in the new grid, and only them in the frame loop
+    expect(groups).toHaveLength(6);
+    for (const group of groups.slice(3)) expect(group.position.x).toBeCloseTo(0.52);
+    expect(frameCallbacks.size).toBe(3);
+
+    const secondDispose = spyOnDispose(meshes[1]);
+    unmount();
+
+    expect(secondDispose.geometry).toHaveBeenCalledOnce();
+    expect(secondDispose.material).toHaveBeenCalledOnce();
   });
 
   it('keeps the other balls moving where they were when a ball is removed', () => {
