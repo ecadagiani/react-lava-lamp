@@ -27,7 +27,7 @@ export type LavaLampBall = {
 /** Which renderer draws the lamp. */
 export type LavaLampMode = '2d' | '3d' | 'auto';
 
-/** The soft shadow the balls cast: over the page by default, on the floor with `ground`. */
+/** The soft shadow the balls cast on the floor: transparent by default, opaque with `ground`. */
 export type ShadowOptions = {
   /** A CSS color. Default: `'#251005'`. */
   color?: string | undefined;
@@ -73,8 +73,9 @@ export type LavaLamp3DProps = {
   /** 3D: a CSS color for a distance fog (near 5, far 60), usually the color of the page. Default: no fog. */
   fogColor?: string | undefined;
   /**
-   * 3D: a CSS color for an opaque floor under the balls, lit by the scene and faded by the fog: a soft horizon line.
-   * Usually the color of the page, with `fogColor`. Default: `false`, no floor: the lamp is transparent.
+   * 3D: a CSS color that makes the floor under the balls opaque, of that color, lit by the scene and faded by the fog:
+   * a soft horizon line. Usually the color of the page, with `fogColor`. Default: `false`: the floor is transparent and
+   * only carries the shadow of the balls (a shadow catcher).
    */
   ground?: false | string | undefined;
   /** 3D: the color of the lights. Default: `'#ffffff'`. */
@@ -87,7 +88,7 @@ export type LavaLamp3DProps = {
   resolution?: number | undefined;
   /** 3D: the roughness of the balls' material, 0 (glossy) to 1 (matte). Default: `1`. */
   roughness?: number | undefined;
-  /** 3D: the soft shadow of the balls, with or without `ground`. `false` to remove it. Default: `true`. */
+  /** 3D: the soft shadow the balls cast on the floor, transparent or `ground`. `false` to remove it. Default: `true`. */
   shadow?: boolean | ShadowOptions | undefined;
 };
 
