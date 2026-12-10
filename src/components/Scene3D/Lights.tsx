@@ -1,0 +1,25 @@
+type LightsProps = {
+  /** Whether the spot light casts the shadow of the balls. */
+  castShadow: boolean;
+  color: string;
+};
+
+function Lights({ castShadow, color }: LightsProps) {
+  return (
+    <>
+      <ambientLight color={color} intensity={0.5} />
+      <hemisphereLight color={color} intensity={0.2} />
+      <spotLight
+        angle={1}
+        castShadow={castShadow}
+        color={color}
+        intensity={8}
+        penumbra={1}
+        position={[8, 8, 10]}
+        shadow-mapSize={[512, 512]}
+      />
+    </>
+  );
+}
+
+export default Lights;
