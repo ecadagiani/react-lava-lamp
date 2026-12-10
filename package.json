@@ -1,0 +1,98 @@
+{
+  "name": "react-lava-lamp",
+  "version": "0.1.0",
+  "description": "A transparent lava lamp background for React: moving meta-balls in 3D (three.js marching cubes), with a 2D fallback (CSS blobs and an SVG goo filter).",
+  "keywords": [
+    "react",
+    "lava-lamp",
+    "metaballs",
+    "meta-balls",
+    "marching-cubes",
+    "three",
+    "react-three-fiber",
+    "background",
+    "animation",
+    "blob",
+    "goo"
+  ],
+  "homepage": "https://ecadagiani.github.io/react-lava-lamp/",
+  "bugs": {
+    "url": "https://github.com/ecadagiani/react-lava-lamp/issues"
+  },
+  "repository": "github:ecadagiani/react-lava-lamp",
+  "license": "MIT",
+  "author": "Eden Cadagiani <e.cadagiani@gmail.com>",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite demo",
+    "build": "rm -rf dist && vite build && tsc -p tsconfig.build.json",
+    "build:demo": "vite build demo",
+    "preview:demo": "vite preview demo",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run build:demo",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@react-three/drei": "^10.0.0",
+    "@react-three/fiber": "^9.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": ">=0.170.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=24",
+      "onFail": "warn"
+    },
+    "packageManager": {
+      "name": "npm",
+      "onFail": "warn"
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "eslint": "10.15.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "jsdom": "29.1.1",
+    "leva": "0.10.1",
+    "prettier": "3.10.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.3.8",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "fsevents": false
+  }
+}
