@@ -136,7 +136,7 @@ export function useDemoControls(mode: LavaLampMode) {
       'copy props as JSX': button(() => {
         window.dispatchEvent(new Event(COPY_EVENT));
       }),
-      reset: button(() => {
+      'reset to default': button(() => {
         levaStore.set(DEFAULT_VALUES, false);
       }),
     },

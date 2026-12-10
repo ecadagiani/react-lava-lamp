@@ -81,7 +81,6 @@ function App() {
           <p className="links">
             <code>npm install react-lava-lamp</code>
             <a href={REPOSITORY}>GitHub</a>
-            <a href={`${REPOSITORY}#readme`}>Documentation</a>
           </p>
         </main>
       )}

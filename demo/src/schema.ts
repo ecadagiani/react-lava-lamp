@@ -194,7 +194,7 @@ function movementSchema(
 export const MOVEMENT_3D_SCHEMA = movementSchema('m3', DEFAULT_MOVEMENT_3D, RANGES_3D);
 export const MOVEMENT_2D_SCHEMA = movementSchema('m2', DEFAULT_MOVEMENT_2D, RANGES_2D);
 
-/** The value of every input at the start, by its path in the panel: what Reset brings back. */
+/** The value of every input at the start, by its path in the panel: what "reset to default" brings back. */
 export const DEFAULT_VALUES: Record<string, unknown> = Object.fromEntries(
   Object.entries({
     '2D rendering': RENDERING_2D_SCHEMA,
