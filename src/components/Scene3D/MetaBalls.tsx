@@ -24,13 +24,13 @@ type MetaBallHandle = { strength: number } & Group;
 
 type MetaBallProps = {
   /** The meta balls of the lamp, this one included. */
-  childsRef: RefObject<(MetaBallHandle | null)[]>;
+  ballsRef: RefObject<(MetaBallHandle | null)[]>;
   index: number;
   options: MovementOptions;
   ref?: Ref<MetaBallHandle> | undefined;
 } & MetaBallConfig;
 
-function MetaBall({ childsRef, color, index, options, ref, spawnMode, strength, subtract }: MetaBallProps) {
+function MetaBall({ ballsRef, color, index, options, ref, spawnMode, strength, subtract }: MetaBallProps) {
   const marchingCubeRef = useRef<Group>(null);
   const directionRef = useRef<undefined | Vector3>(undefined);
   const cubeColor = new Color(color);
@@ -57,7 +57,7 @@ function MetaBall({ childsRef, color, index, options, ref, spawnMode, strength, 
     const marchingCube = marchingCubeRef.current;
     if (!marchingCube || !directionRef.current) return;
 
-    const otherBalls = childsRef.current
+    const otherBalls = ballsRef.current
       .filter((ball) => ball !== null)
       .filter((ball) => ball.uuid !== marchingCube.uuid)
       .map((ball) => ({ position: Vector3.from(ball.position), size: ball.strength }));
@@ -134,7 +134,7 @@ function MetaBalls({ castShadow, metaBalls, options, resolution, roughness }: Me
       <DisposeParentOnUnmount />
       {metaBalls.map((metaBall, index) => (
         <MetaBall
-          childsRef={metaBallsRef}
+          ballsRef={metaBallsRef}
           color={metaBall.color}
           index={index}
           key={index}
