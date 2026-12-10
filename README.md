@@ -62,6 +62,25 @@ export function App() {
 
 The lamp lets clicks through (`pointer-events: none`). `LavaLamp` is also the default export.
 
+## 3D and 2D
+
+[![The 2D lava lamp](docs/screenshot-2d.png)](https://ecadagiani.github.io/react-lava-lamp/?mode=2d)
+
+With `mode="auto"` (the default), the lamp:
+
+1. checks once if the browser can create a WebGL 2 context (`canUseWebGL()`, also exported);
+2. draws in 2D if it cannot, and never downloads the 3D code;
+3. otherwise loads the 3D chunk and draws the 3D scene;
+4. falls back to 2D if the chunk fails to load, or if the scene throws (for example when WebGL fails to start).
+
+A scene that threw is tried again when `mode` changes. A chunk that failed to load stays in 2D until the page reloads.
+
+`mode="3d"` skips the WebGL check. It still falls back to 2D on an error. `mode="2d"` always draws in 2D and never downloads the 3D code.
+
+The 2D lamp is also exported on its own as `LavaLamp2D`. It takes `balls`, `blur`, `className`, `style` and `movement`, the overrides of the 2D movement (`movement2d` on `LavaLamp`).
+
+The 2D blobs take the `color` (or `color2d`), `size` and `spawnMode` of each ball. The goo filter melts blobs of different colors with sharp seams: one color, or one hue with small variations, looks best.
+
 ## Props
 
 All props are optional. They are all direct props of `<LavaLamp>`: the three tables below split them only for clarity. `<LavaLamp2D>` takes the props for all modes but `mode`, and the 2D props, with `movement` in place of `movement2d`.
@@ -77,18 +96,18 @@ All props are optional. They are all direct props of `<LavaLamp>`: the three tab
 
 ### 3D only
 
-| Prop          | Type                                                  | Default                               | Description                                                                                                                                                  |
-| ------------- | ----------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `movement3d`  | `Partial<MovementOptions>`                            | `DEFAULT_MOVEMENT_3D`                 | Overrides of the 3D movement. See [Movement](#movement).                                                                                                     |
-| `resolution`  | `number`                                              | `100` (`60` on mobile)                | Size of the marching cubes grid. Higher is smoother and slower.                                                                                              |
-| `roughness`   | `number`                                              | `1`                                   | Roughness of the material, from `0` (glossy) to `1` (matte).                                                                                                 |
-| `lightColor`  | `string`                                              | `'#ffffff'`                           | Color of the lights.                                                                                                                                         |
-| `fogColor`    | `string`                                              | no fog                                | Color of a distance fog (near 5, far 60). Use your page color.                                                                                               |
-| `environment` | `string \| false`                                     | built-in studio light                 | URL of an equirectangular `.hdr` image to light the balls, or `false` for the lights alone (darker balls).                                                   |
-| `ground`      | `string \| false`                                     | `false`                               | Color of an opaque, lit floor, faded by the fog: a soft horizon line. By default the floor is transparent and only carries the shadows. See [Floor](#floor). |
-| `shadow`      | `boolean \| { color?: string; opacity?: number }`     | `{ color: '#251005', opacity: 0.25 }` | Soft shadow of the balls on the floor, transparent or `ground`. `false` removes it.                                                                          |
-| `parallax`    | `boolean \| { pointer?: number; gyroscope?: number }` | `{ pointer: 0.1, gyroscope: 1 }`      | The camera follows the pointer (desktop) or the tilt of the phone. `false` keeps it still.                                                                   |
-| `dpr`         | `number \| readonly [number, number]`                 | `[1, 1.5]`                            | Device pixel ratio of the canvas, or its `[min, max]` range.                                                                                                 |
+| Prop          | Type                                                  | Default                               | Description                                                                                                                                                        |
+| ------------- | ----------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `movement3d`  | `Partial<MovementOptions>`                            | `DEFAULT_MOVEMENT_3D`                 | Overrides of the 3D movement. See [Movement](#movement).                                                                                                           |
+| `resolution`  | `number`                                              | `100` (`60` on mobile)                | Size of the marching cubes grid. Higher is smoother and slower.                                                                                                    |
+| `roughness`   | `number`                                              | `1`                                   | Roughness of the material, from `0` (glossy) to `1` (matte).                                                                                                       |
+| `lightColor`  | `string`                                              | `'#ffffff'`                           | Color of the lights.                                                                                                                                               |
+| `fogColor`    | `string`                                              | no fog                                | Color of a distance fog (near 5, far 60). Use your page color.                                                                                                     |
+| `environment` | `string \| false`                                     | built-in studio light                 | URL of an equirectangular `.hdr` image to light the balls, or `false` for the lights alone (darker balls).                                                         |
+| `ground`      | `string \| false`                                     | `false`                               | Color of an opaque, lit floor, faded by the fog: a soft horizon line. By default the floor is transparent and only carries the shadows. See [3D floor](#3d-floor). |
+| `shadow`      | `boolean \| { color?: string; opacity?: number }`     | `{ color: '#251005', opacity: 0.25 }` | Soft shadow of the balls on the floor, transparent or `ground`. `false` removes it.                                                                                |
+| `parallax`    | `boolean \| { pointer?: number; gyroscope?: number }` | `{ pointer: 0.1, gyroscope: 1 }`      | The camera follows the pointer (desktop) or the tilt of the phone. `false` keeps it still.                                                                         |
+| `dpr`         | `number \| readonly [number, number]`                 | `[1, 1.5]`                            | Device pixel ratio of the canvas, or its `[min, max]` range.                                                                                                       |
 
 ### 2D only
 
@@ -167,26 +186,7 @@ import { DEFAULT_MOVEMENT_3D, LavaLamp } from 'react-lava-lamp';
 <LavaLamp movement3d={{ speed: DEFAULT_MOVEMENT_3D.speed * 2, noiseScale: 0.01 }} />;
 ```
 
-## 3D and 2D
-
-[![The 2D lava lamp](docs/screenshot-2d.png)](https://ecadagiani.github.io/react-lava-lamp/?mode=2d)
-
-With `mode="auto"` (the default), the lamp:
-
-1. checks once if the browser can create a WebGL 2 context (`canUseWebGL()`, also exported);
-2. draws in 2D if it cannot, and never downloads the 3D code;
-3. otherwise loads the 3D chunk and draws the 3D scene;
-4. falls back to 2D if the chunk fails to load, or if the scene throws (for example when WebGL fails to start).
-
-A scene that threw is tried again when `mode` changes. A chunk that failed to load stays in 2D until the page reloads.
-
-`mode="3d"` skips the WebGL check. It still falls back to 2D on an error. `mode="2d"` always draws in 2D and never downloads the 3D code.
-
-The 2D lamp is also exported on its own as `LavaLamp2D`. It takes `balls`, `blur`, `className`, `style` and `movement`, the overrides of the 2D movement (`movement2d` on `LavaLamp`).
-
-The 2D blobs take the `color` (or `color2d`), `size` and `spawnMode` of each ball. The goo filter melts blobs of different colors with sharp seams: one color, or one hue with small variations, looks best.
-
-## Floor
+## 3D floor
 
 By default the floor is transparent: it only carries the shadows of the balls (a shadow catcher), and your page shows through it. Give `ground` a color, usually your page color with the same `fogColor`, to make it an opaque, lit floor of that color. The fog fades it into the distance, which draws a soft horizon line:
 
