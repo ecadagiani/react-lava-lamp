@@ -21,7 +21,8 @@ function RoomLight() {
     scene.environment = environment;
 
     return () => {
-      scene.environment = null;
+      // an HDR image already loaded may have taken its place in the same commit: it stays
+      if (scene.environment === environment) scene.environment = null;
       environment.dispose();
     };
   }, [gl, scene]);
