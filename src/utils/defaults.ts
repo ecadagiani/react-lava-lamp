@@ -25,7 +25,9 @@ export const DEFAULT_MOVEMENT_3D: Readonly<MovementOptions> = Object.freeze({
 
 /**
  * How the blobs of the 2D lamp move by default: in the [0, 1] square of the container (the fraction of its width and
- * height), 100 steps a second.
+ * height), 100 steps a second. The maths also move them on a z axis, never drawn: its values (the z of `center`
+ * and `edges`) only bend the path on screen, through the pull, the pushes and the bounces. The size of a ball plays
+ * no part: it is 0 in the maths, as the size of a blob is in pixels.
  */
 export const DEFAULT_MOVEMENT_2D: Readonly<MovementOptions> = Object.freeze({
   bounceForce: 1,
