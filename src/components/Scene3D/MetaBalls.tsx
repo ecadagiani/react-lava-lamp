@@ -113,7 +113,7 @@ type MetaBallsProps = {
 
 /**
  * The balls, melted together by marching cubes. drei maps the grid to a 2 × 2 × 2 box around the origin (-1 to 1 on
- * each axis); the balls move in the edges of the movement inside it (about 1.7 × 1.2 × 1.45 by default).
+ * each axis); the balls move in the edges of the movement inside it (the default box: `DEFAULT_MOVEMENT_3D`).
  */
 function MetaBalls({ castShadow, metaBalls, options, resolution, roughness }: MetaBallsProps) {
   // read by every ball in the frame loop; a removed ball's ref callback sets its slot back to null, which they skip

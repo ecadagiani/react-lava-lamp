@@ -1,8 +1,8 @@
 import type { MovementOptions } from './metaBallMovement.js';
 
 /**
- * How the balls of the 3D scene move by default: in a box of about 1.7 × 1.2 × 1.45 units around the origin, which
- * the camera frames. They may leave it a little (`clampToEdges: false`): the edges push them back.
+ * How the balls of the 3D scene move by default: in a box of 1.7 × 1.2 × 1.45 units around the origin (its `edges`),
+ * which the camera frames. They may leave it a little (`clampToEdges: false`): the edges push them back.
  */
 export const DEFAULT_MOVEMENT_3D: Readonly<MovementOptions> = Object.freeze({
   bounceForce: 0.01,

@@ -17,9 +17,9 @@ export type SceneEdges = {
 };
 
 /**
- * How the meta balls move. With their defaults, the 3D scene moves them in a box of about 1.7 × 1.2 × 1.45 units around
- * the origin, the 2D lamp in the [0, 1] square of its container: the two have their own defaults
- * (`DEFAULT_MOVEMENT_3D`, `DEFAULT_MOVEMENT_2D`).
+ * How the meta balls move. The 3D scene and the 2D lamp move them in different spaces, so each has its own defaults:
+ * `DEFAULT_MOVEMENT_3D` (a box around the origin, its size in that JSDoc) and `DEFAULT_MOVEMENT_2D` (the [0, 1]
+ * square of the container).
  */
 export type MovementOptions = {
   /** Force to bounce the meta ball off the other ones. */
