@@ -18,34 +18,40 @@ function App() {
   const { background, props } = useDemoControls();
 
   // the copy button of the panel asks for the code of the current props
-  useEffect(() => {
-    const copy = () => {
-      const code = toJsx(props);
-      navigator.clipboard.writeText(code).then(
-        () => {
-          setNotice('Props copied as JSX');
-        },
-        () => {
-          console.info(code);
-          setNotice('The browser refused the clipboard: the code is in the console');
-        },
-      );
-    };
-    window.addEventListener(COPY_EVENT, copy);
-    return () => {
-      window.removeEventListener(COPY_EVENT, copy);
-    };
-  }, [props]);
+  useEffect(
+    function listenToTheCopyButton() {
+      const copy = () => {
+        const code = toJsx(props);
+        navigator.clipboard.writeText(code).then(
+          () => {
+            setNotice('Props copied as JSX');
+          },
+          () => {
+            console.info(code);
+            setNotice('The browser refused the clipboard: the code is in the console');
+          },
+        );
+      };
+      window.addEventListener(COPY_EVENT, copy);
+      return function stopListening() {
+        window.removeEventListener(COPY_EVENT, copy);
+      };
+    },
+    [props],
+  );
 
-  useEffect(() => {
-    if (notice === undefined) return undefined;
-    const timeout = setTimeout(() => {
-      setNotice(undefined);
-    }, 2500);
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, [notice]);
+  useEffect(
+    function hideTheNoticeSoon() {
+      if (notice === undefined) return undefined;
+      const timeout = setTimeout(() => {
+        setNotice(undefined);
+      }, 2500);
+      return function keepTheNotice() {
+        clearTimeout(timeout);
+      };
+    },
+    [notice],
+  );
 
   return (
     <div className="page" style={{ background, color: isDark(background) ? '#f4f1ec' : '#1d1b19' }}>

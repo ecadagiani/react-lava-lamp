@@ -79,7 +79,7 @@ export function useBallsMovement2D(
   const simulationRef = useRef<Simulation>({ balls, clock: 0, options, states: [] });
 
   // before the paint: a new blob appears at its spawn point, never at the corner of the container
-  useLayoutEffect(() => {
+  useLayoutEffect(function placeTheNewBlobs() {
     const simulation = simulationRef.current;
     simulation.balls = balls;
     simulation.options = options;
@@ -88,26 +88,29 @@ export function useBallsMovement2D(
     draw(simulation.states, blobsRef.current);
   });
 
-  useEffect(() => {
-    if (!enabled) return undefined;
-    const simulation = simulationRef.current;
-    let frame = 0;
-    let previousTime: number | undefined;
-    let pendingTime = 0;
+  useEffect(
+    function runTheLoop() {
+      if (!enabled) return undefined;
+      const simulation = simulationRef.current;
+      let frame = 0;
+      let previousTime: number | undefined;
+      let pendingTime = 0;
 
-    const onFrame = (time: number) => {
-      pendingTime += time - (previousTime ?? time);
-      previousTime = time;
-      const steps = Math.min(Math.floor(pendingTime / STEP_MS), MAX_STEPS_PER_FRAME);
-      pendingTime = steps === MAX_STEPS_PER_FRAME ? 0 : pendingTime - steps * STEP_MS;
-      for (let i = 0; i < steps; i++) step(simulation);
-      draw(simulation.states, blobsRef.current);
+      const onFrame = (time: number) => {
+        pendingTime += time - (previousTime ?? time);
+        previousTime = time;
+        const steps = Math.min(Math.floor(pendingTime / STEP_MS), MAX_STEPS_PER_FRAME);
+        pendingTime = steps === MAX_STEPS_PER_FRAME ? 0 : pendingTime - steps * STEP_MS;
+        for (let i = 0; i < steps; i++) step(simulation);
+        draw(simulation.states, blobsRef.current);
+        frame = requestAnimationFrame(onFrame);
+      };
       frame = requestAnimationFrame(onFrame);
-    };
-    frame = requestAnimationFrame(onFrame);
 
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, [enabled, blobsRef]);
+      return function stopTheLoop() {
+        cancelAnimationFrame(frame);
+      };
+    },
+    [enabled, blobsRef],
+  );
 }

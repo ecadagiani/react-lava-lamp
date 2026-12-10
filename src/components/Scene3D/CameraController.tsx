@@ -17,7 +17,7 @@ function CameraController({ gyroscopeSensitivity, pointerSensitivity }: CameraCo
 
   useEffect(
     function centerTheCameraWhenTurnedOff() {
-      return () => {
+      return function centerTheCamera() {
         camera.position.x = INITIAL_POSITION.x;
         camera.position.y = INITIAL_POSITION.y;
         camera.lookAt(0, 0, 0);
@@ -28,7 +28,7 @@ function CameraController({ gyroscopeSensitivity, pointerSensitivity }: CameraCo
 
   // the position of the mouse on the page, not three's pointer: the canvas is a background, which events go through
   const mousePositionRef = useRef({ x: 0, y: 0 });
-  useEffect(() => {
+  useEffect(function followTheMouse() {
     const onMouseMove = (event: MouseEvent) => {
       mousePositionRef.current = {
         x: (event.clientX / window.innerWidth) * 2 - 1,
@@ -36,7 +36,7 @@ function CameraController({ gyroscopeSensitivity, pointerSensitivity }: CameraCo
       };
     };
     document.addEventListener('mousemove', onMouseMove);
-    return () => {
+    return function stopFollowingTheMouse() {
       document.removeEventListener('mousemove', onMouseMove);
     };
   }, []);
