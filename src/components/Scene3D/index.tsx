@@ -75,9 +75,9 @@ function Scene3D({
         roughness={roughness}
       />
       <Bounds clip fit margin={1} maxDuration={0} observe>
-        {/* zoom to fit the MarchingCubes of the lamp inside the bounds */}
+        {/* the camera fits an invisible 1 × 1 × 1 box around the origin, without extra room (margin 1): the balls move in
+            a wider box, and reach the sides of the frame */}
         <mesh visible={false}>
-          {/* simple box 1,1, same size as the MarchingCubes */}
           <boxGeometry />
         </mesh>
       </Bounds>

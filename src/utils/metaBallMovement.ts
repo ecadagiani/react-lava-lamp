@@ -17,13 +17,18 @@ export type SceneEdges = {
 };
 
 /**
- * How the meta balls move. The 3D scene moves them in a box of about 1 unit around the origin, the 2D lamp in the
- * [0, 1] square of its container: the two have their own defaults (`DEFAULT_MOVEMENT_3D`, `DEFAULT_MOVEMENT_2D`).
+ * How the meta balls move. With their defaults, the 3D scene moves them in a box of about 1.7 × 1.2 × 1.45 units around
+ * the origin, the 2D lamp in the [0, 1] square of its container: the two have their own defaults
+ * (`DEFAULT_MOVEMENT_3D`, `DEFAULT_MOVEMENT_2D`).
  */
 export type MovementOptions = {
   /** Force to bounce the meta ball off the other ones. */
   bounceForce: number;
-  /** Distance between balls (added to their sizes) under which they bounce. */
+  /**
+   * An offset added to the sizes of two balls: they push each other away when the distance between them is under the
+   * sum of the two sizes and this offset. Negative by default in 3D (`-0.75`), where the size of a ball is its
+   * strength; positive in 2D (`0.25`), where the blobs have no size in the maths.
+   */
   bounceThreshold: number;
   /** The point the balls are pulled towards. */
   center: Vector3Like;
