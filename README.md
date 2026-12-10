@@ -72,7 +72,7 @@ All props are optional.
 | `movement2d`  | `Partial<MovementOptions>`                            | `DEFAULT_MOVEMENT_2D`                 | Overrides of the 2D movement (the `movement` of `LavaLamp2D`).                                                 |
 | `resolution`  | `number`                                              | `100` (`60` on mobile)                | 3D: size of the marching cubes grid. Higher is smoother and slower.                                            |
 | `roughness`   | `number`                                              | `1`                                   | 3D: roughness of the material, from `0` (glossy) to `1` (matte).                                               |
-| `lightColor`  | `string`                                              | `'#fff'`                              | 3D: color of the lights.                                                                                       |
+| `lightColor`  | `string`                                              | `'#ffffff'`                           | 3D: color of the lights.                                                                                       |
 | `fogColor`    | `string`                                              | no fog                                | 3D: color of a distance fog (near 5, far 60). Use your page color.                                             |
 | `environment` | `string \| false`                                     | built-in studio light                 | 3D: URL of an equirectangular `.hdr` image to light the balls, or `false` for the lights alone (darker balls). |
 | `shadow`      | `boolean \| { color?: string; opacity?: number }`     | `{ color: '#251005', opacity: 0.25 }` | 3D: soft shadow on an invisible floor. `false` removes it.                                                     |
@@ -81,6 +81,14 @@ All props are optional.
 | `blur`        | `number`                                              | `10`                                  | 2D: `stdDeviation` of the goo filter blur. Higher melts the blobs together more.                               |
 | `className`   | `string`                                              |                                       | Class of the container.                                                                                        |
 | `style`       | `CSSProperties`                                       |                                       | Merged over the style of the container.                                                                        |
+
+The defaults of the rendering are exported, frozen, as `DEFAULT_RENDER_3D` (`ball` strength and subtract, `dpr`, `lightColor`, `parallax`, `resolution` on `desktop` and `mobile`, `roughness`, `shadow`) and `DEFAULT_RENDER_2D` (`blur`):
+
+```tsx
+import { DEFAULT_RENDER_3D, LavaLamp } from 'react-lava-lamp';
+
+<LavaLamp shadow={{ opacity: DEFAULT_RENDER_3D.shadow.opacity * 2 }} />;
+```
 
 The built-in studio light is three's `RoomEnvironment`, rendered once on the GPU. Nothing is downloaded. A failing `environment` URL leaves the balls lit by the lights alone.
 

@@ -13,5 +13,12 @@ export type {
   SpawnMode,
   Vector3Like,
 } from './types.js';
-export { DEFAULT_MOVEMENT_2D, DEFAULT_MOVEMENT_3D } from './utils/defaults.js';
+export {
+  DEFAULT_MOVEMENT_2D,
+  DEFAULT_MOVEMENT_3D,
+  DEFAULT_RENDER_2D,
+  DEFAULT_RENDER_3D,
+  type Render2DDefaults,
+  type Render3DDefaults,
+} from './utils/defaults.js';
 export { canUseWebGL } from './utils/webgl.js';

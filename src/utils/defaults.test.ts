@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_MOVEMENT_2D, DEFAULT_MOVEMENT_3D, resolveToggle, withDefaults } from './defaults.js';
+import {
+  DEFAULT_MOVEMENT_2D,
+  DEFAULT_MOVEMENT_3D,
+  DEFAULT_RENDER_2D,
+  DEFAULT_RENDER_3D,
+  resolveToggle,
+  withDefaults,
+} from './defaults.js';
 
 describe('withDefaults', () => {
   it('gives the defaults without overrides', () => {
@@ -21,6 +28,16 @@ describe('withDefaults', () => {
 
     expect(DEFAULT_MOVEMENT_3D.speed).toBe(0.001);
     expect(Object.isFrozen(DEFAULT_MOVEMENT_3D)).toBe(true);
+  });
+
+  it('freezes the render defaults, nested options included', () => {
+    for (const defaults of [
+      DEFAULT_RENDER_2D,
+      DEFAULT_RENDER_3D,
+      ...Object.values(DEFAULT_RENDER_3D).filter((value) => typeof value === 'object'),
+    ]) {
+      expect(Object.isFrozen(defaults)).toBe(true);
+    }
   });
 });
 

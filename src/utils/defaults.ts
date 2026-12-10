@@ -46,6 +46,43 @@ export const DEFAULT_MOVEMENT_2D: Readonly<MovementOptions> = Object.freeze({
   speed: 0.0002,
 });
 
+/** The defaults of the 3D rendering. */
+export type Render3DDefaults = {
+  /** The 3D defaults of each ball: its strength is also its size in the movement maths. */
+  readonly ball: { readonly strength: number; readonly subtract: number };
+  /** The device pixel ratio range of the canvas. */
+  readonly dpr: readonly [min: number, max: number];
+  readonly lightColor: string;
+  readonly parallax: { readonly gyroscope: number; readonly pointer: number };
+  /** The size of the marching cubes grid, on a desktop and on a phone or a tablet (by its user agent). */
+  readonly resolution: { readonly desktop: number; readonly mobile: number };
+  readonly roughness: number;
+  readonly shadow: { readonly color: string; readonly opacity: number };
+};
+
+/**
+ * What the 3D props of `LavaLamp` default to. `parallax` and `shadow` are on by default, with these options;
+ * `true` stands for them too.
+ */
+export const DEFAULT_RENDER_3D: Render3DDefaults = Object.freeze({
+  ball: Object.freeze({ strength: 0.4, subtract: 15 }),
+  dpr: Object.freeze([1, 1.5] as const),
+  lightColor: '#ffffff',
+  parallax: Object.freeze({ gyroscope: 1, pointer: 0.1 }),
+  resolution: Object.freeze({ desktop: 100, mobile: 60 }),
+  roughness: 1,
+  shadow: Object.freeze({ color: '#251005', opacity: 0.25 }),
+});
+
+/** The defaults of the 2D rendering. */
+export type Render2DDefaults = {
+  /** The `stdDeviation` of the blur of the goo filter. */
+  readonly blur: number;
+};
+
+/** What the 2D props of `LavaLamp` and `LavaLamp2D` default to. */
+export const DEFAULT_RENDER_2D: Render2DDefaults = Object.freeze({ blur: 10 });
+
 /** Options as a prop takes them: each one optional, and undefined stands for its default. */
 export type Overrides<T> = { [K in keyof T]?: T[K] | undefined };
 

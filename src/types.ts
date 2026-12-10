@@ -64,7 +64,7 @@ export type LavaLampProps = Omit<LavaLamp2DProps, 'movement'> & {
   environment?: false | string | undefined;
   /** 3D: a CSS color for a distance fog (near 5, far 60), usually the color of the page. Default: no fog. */
   fogColor?: string | undefined;
-  /** 3D: the color of the lights. Default: `'#fff'`. */
+  /** 3D: the color of the lights. Default: `'#ffffff'`. */
   lightColor?: string | undefined;
   /**
    * `'auto'` draws in 3D when the browser has WebGL 2, in 2D otherwise. `'3d'` skips the WebGL check. `'2d'` never

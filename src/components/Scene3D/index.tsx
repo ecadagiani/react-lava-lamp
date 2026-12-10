@@ -5,9 +5,9 @@ import { Suspense } from 'react';
 import type { LavaLampProps } from '../../types.js';
 import type { MetaBallConfig } from './MetaBalls.js';
 
-import { DEFAULT_BALLS, DEFAULT_STRENGTH, DEFAULT_SUBTRACT } from '../../utils/balls.js';
+import { DEFAULT_BALLS } from '../../utils/balls.js';
 import { isMobileUserAgent } from '../../utils/device.js';
-import { DEFAULT_MOVEMENT_3D, resolveToggle, withDefaults } from '../../utils/defaults.js';
+import { DEFAULT_MOVEMENT_3D, DEFAULT_RENDER_3D, resolveToggle, withDefaults } from '../../utils/defaults.js';
 import ErrorBoundary from '../ErrorBoundary/index.js';
 import CameraController from './CameraController.js';
 import Ground from './Ground.js';
@@ -18,10 +18,6 @@ import RoomLight from './RoomLight.js';
 /** The props of the lamp that the 3D scene uses: all but those of the container and of the 2D lamp. */
 export type Scene3DProps = Omit<LavaLampProps, 'blur' | 'className' | 'mode' | 'movement2d' | 'style'>;
 
-/** The defaults of the shadow and of the parallax, which `true` also stands for. */
-const DEFAULT_SHADOW = { color: '#251005', opacity: 0.25 };
-const DEFAULT_PARALLAX = { gyroscope: 1, pointer: 0.1 };
-
 /**
  * The 3D lava lamp: three.js, loaded in a chunk of its own (components/LavaLamp), so import it only with import().
  * Transparent: no background color, the floor shows only the shadow. It throws when WebGL fails: the parent shows
@@ -29,23 +25,23 @@ const DEFAULT_PARALLAX = { gyroscope: 1, pointer: 0.1 };
  */
 function Scene3D({
   balls = DEFAULT_BALLS,
-  dpr = [1, 1.5],
+  dpr = DEFAULT_RENDER_3D.dpr,
   environment,
   fogColor,
-  lightColor = '#fff',
+  lightColor = DEFAULT_RENDER_3D.lightColor,
   movement3d,
   parallax,
   resolution,
-  roughness = 1,
+  roughness = DEFAULT_RENDER_3D.roughness,
   shadow,
 }: Scene3DProps) {
-  const shadowOptions = resolveToggle(shadow, DEFAULT_SHADOW);
-  const parallaxOptions = resolveToggle(parallax, DEFAULT_PARALLAX);
+  const shadowOptions = resolveToggle(shadow, DEFAULT_RENDER_3D.shadow);
+  const parallaxOptions = resolveToggle(parallax, DEFAULT_RENDER_3D.parallax);
   const metaBalls = balls.map((ball): MetaBallConfig => ({
     color: ball.color,
     spawnMode: ball.spawnMode,
-    strength: ball.strength ?? DEFAULT_STRENGTH,
-    subtract: ball.subtract ?? DEFAULT_SUBTRACT,
+    strength: ball.strength ?? DEFAULT_RENDER_3D.ball.strength,
+    subtract: ball.subtract ?? DEFAULT_RENDER_3D.ball.subtract,
   }));
 
   return (
@@ -74,7 +70,7 @@ function Scene3D({
         castShadow={shadowOptions !== null}
         metaBalls={metaBalls}
         options={withDefaults(movement3d, DEFAULT_MOVEMENT_3D)}
-        resolution={resolution ?? (isMobileUserAgent() ? 60 : 100)}
+        resolution={resolution ?? DEFAULT_RENDER_3D.resolution[isMobileUserAgent() ? 'mobile' : 'desktop']}
         roughness={roughness}
       />
       <Bounds clip fit margin={1} maxDuration={0} observe>
