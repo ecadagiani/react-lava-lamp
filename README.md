@@ -1,0 +1,212 @@
+# react-lava-lamp
+
+[![The lava lamp in 3D over a light page](docs/screenshot.png)](https://ecadagiani.github.io/react-lava-lamp/)
+
+A transparent lava lamp background for React. Moving meta-balls in 3D (three.js marching cubes), with a light 2D fallback (CSS blobs and an SVG goo filter).
+
+**[Live demo](https://ecadagiani.github.io/react-lava-lamp/)**: tune every option and copy the props as JSX.
+
+## Features
+
+- **3D meta-balls** that melt into each other, rendered with [@react-three/fiber](https://github.com/pmndrs/react-three-fiber) and the marching cubes of [drei](https://github.com/pmndrs/drei).
+- **2D fallback** without three.js, when the browser has no WebGL 2, when the 3D code fails to load, or when the 3D scene throws.
+- **Transparent**: no background. The lamp sits over whatever your page paints. Only the soft shadow of the balls shows on an invisible floor.
+- **Lazy 3D**: the 3D code is a separate chunk, loaded with `import()`. A page that draws in 2D never downloads three.js.
+- **Respects `prefers-reduced-motion`**, **SSR-safe**, fully typed, no runtime dependencies.
+
+## Install
+
+```sh
+npm install react-lava-lamp
+```
+
+The 3D stack is a set of peer dependencies. Install them if your app does not have them yet:
+
+```sh
+npm install react react-dom three @react-three/fiber @react-three/drei
+```
+
+| Peer dependency      | Version     |
+| -------------------- | ----------- |
+| `react`, `react-dom` | `^19.0.0`   |
+| `three`              | `>=0.170.0` |
+| `@react-three/fiber` | `^9.0.0`    |
+| `@react-three/drei`  | `^10.0.0`   |
+
+The package is ESM only.
+
+## Quick start
+
+The lamp fills its positioned parent (`position: absolute; inset: 0`). You position the wrapper. For a full-page background, put it in a fixed layer behind your content:
+
+```tsx
+import { LavaLamp } from 'react-lava-lamp';
+
+export function App() {
+  return (
+    <>
+      {/* The page color shows through the lamp */}
+      <div style={{ position: 'fixed', inset: 0, zIndex: -1, background: '#f6f1ea' }}>
+        <LavaLamp
+          balls={[{ color: '#e86a5f' }, { color: '#e8a05f' }, { color: '#e85fa8' }, { color: '#e8c55f' }]}
+          fogColor="#f6f1ea"
+        />
+      </div>
+      <main>Your content</main>
+    </>
+  );
+}
+```
+
+The lamp lets clicks through (`pointer-events: none`). `LavaLamp` is also the default export.
+
+## Props
+
+All props are optional.
+
+| Prop          | Type                                                  | Default                               | Description                                                                                                    |
+| ------------- | ----------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `balls`       | `LavaLampBall[]`                                      | 3 balls (indianred, skyblue, teal)    | The balls to draw. See [Balls](#balls).                                                                        |
+| `mode`        | `'auto' \| '3d' \| '2d'`                              | `'auto'`                              | Which renderer draws the lamp. See [3D and 2D](#3d-and-2d).                                                    |
+| `movement`    | `Partial<MovementOptions>`                            | `DEFAULT_MOVEMENT_3D`                 | Overrides of the 3D movement. See [Movement](#movement).                                                       |
+| `movement2d`  | `Partial<MovementOptions>`                            | `DEFAULT_MOVEMENT_2D`                 | Overrides of the 2D movement.                                                                                  |
+| `resolution`  | `number`                                              | `100` (`60` on mobile)                | 3D: size of the marching cubes grid. Higher is smoother and slower.                                            |
+| `roughness`   | `number`                                              | `1`                                   | 3D: roughness of the material, from `0` (glossy) to `1` (matte).                                               |
+| `lightColor`  | `string`                                              | `'#fff'`                              | 3D: color of the lights.                                                                                       |
+| `fogColor`    | `string`                                              | no fog                                | 3D: color of a distance fog (near 5, far 60). Use your page color.                                             |
+| `environment` | `string \| false`                                     | built-in studio light                 | 3D: URL of an equirectangular `.hdr` image to light the balls, or `false` for the lights alone (darker balls). |
+| `shadow`      | `boolean \| { color?: string; opacity?: number }`     | `{ color: '#251005', opacity: 0.25 }` | 3D: soft shadow on an invisible floor. `false` removes it.                                                     |
+| `parallax`    | `boolean \| { pointer?: number; gyroscope?: number }` | `{ pointer: 0.1, gyroscope: 1 }`      | 3D: the camera follows the pointer (desktop) or the tilt of the phone. `false` keeps it still.                 |
+| `dpr`         | `number \| [number, number]`                          | `[1, 1.5]`                            | 3D: device pixel ratio of the canvas, or its `[min, max]` range.                                               |
+| `blur`        | `number`                                              | `10`                                  | 2D: `stdDeviation` of the goo filter blur. Higher melts the blobs together more.                               |
+| `className`   | `string`                                              |                                       | Class of the container.                                                                                        |
+| `style`       | `CSSProperties`                                       |                                       | Merged over the style of the container.                                                                        |
+
+The built-in studio light is three's `RoomEnvironment`, rendered once on the GPU. Nothing is downloaded. A failing `environment` URL leaves the balls lit by the lights alone.
+
+## Balls
+
+```ts
+type LavaLampBall = {
+  color: string; // any CSS color
+  spawnMode?: 'center' | 'inside' | 'outside'; // default 'inside'
+  strength?: number; // 3D only, default 0.4
+  subtract?: number; // 3D only, default 15
+  size?: number; // 2D only, in px
+};
+```
+
+- `spawnMode`: where a new ball appears. `'center'`: at the center. `'inside'`: anywhere inside the edges. `'outside'`: just outside the edges, heading in.
+- `strength`: size of the ball in the marching cubes field. It is also its size in the movement maths (edges and bounces).
+- `subtract`: how fast the field of the ball fades. Higher is a smaller, sharper ball.
+- `size`: width and height of the 2D blob. Default: between 100 and 300 px, varied by the index of the ball.
+
+Adding or removing a ball keeps the others where they are. A ball is identified by its index.
+
+## Movement
+
+Each ball moves at a constant speed. Its direction changes with a slow wavy noise, a pull towards the center, a push away from the other balls and a push back from the edges. The 3D scene and the 2D lamp have their own defaults, as they move in different spaces:
+
+- **3D**: a box of about 1.7 × 1.2 × 1.45 units around the origin, framed by the camera. One step per frame.
+- **2D**: the `[0, 1]` square of the container (fractions of its width and height). 100 steps per second, whatever the frame rate.
+
+Pass only the options you want to change. They are merged over the defaults. `edges` and `center` are replaced as a whole.
+
+| Option                     | Description                                                                     | 3D default                              | 2D default                   |
+| -------------------------- | ------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------- |
+| `speed`                    | Distance a ball travels at each step.                                           | `0.001`                                 | `0.0002`                     |
+| `noiseScale`               | Strength of the wavy drift.                                                     | `0.005`                                 | `0`                          |
+| `centeringForce`           | Pull towards `center`. Stronger when far, and when moving away.                 | `0.001`                                 | `0.000002`                   |
+| `center`                   | The point the balls are pulled towards.                                         | `{ x: 0, y: 0, z: 0 }`                  | `{ x: 0.5, y: 0.5, z: 0.5 }` |
+| `bounceForce`              | Push away from the other balls.                                                 | `0.01`                                  | `1`                          |
+| `bounceThreshold`          | Distance between balls (added to their sizes) under which they push each other. | `-0.75`                                 | `0.25`                       |
+| `edges`                    | The box the balls move in: `{ x, y, z }`, each `{ min, max }`.                  | x `±0.85`, y `±0.6`, z `-0.85` to `0.6` | `0` to `1` on each axis      |
+| `edgeDistanceThreshold`    | Distance to an edge from which it pushes the ball back.                         | `0.15`                                  | `0.05`                       |
+| `edgeRepulsionForce`       | Push back from the edges.                                                       | `0.05`                                  | `0.01`                       |
+| `clampToEdges`             | Keep the balls strictly inside the edges.                                       | `false`                                 | `false`                      |
+| `directionChangeThreshold` | Change of direction (0-1, 1 is a U-turn) from which it is smoothed.             | `0.75`                                  | `0.75`                       |
+| `directionSmoothingFactor` | How much of the previous direction a smoothed turn keeps (0-1).                 | `0.3`                                   | `0.3`                        |
+
+The defaults are exported as `DEFAULT_MOVEMENT_3D` and `DEFAULT_MOVEMENT_2D`:
+
+```tsx
+import { DEFAULT_MOVEMENT_3D, LavaLamp } from 'react-lava-lamp';
+
+<LavaLamp movement={{ speed: DEFAULT_MOVEMENT_3D.speed * 2, noiseScale: 0.01 }} />;
+```
+
+## 3D and 2D
+
+[![The 2D lava lamp](docs/screenshot-2d.png)](https://ecadagiani.github.io/react-lava-lamp/?mode=2d)
+
+With `mode="auto"` (the default), the lamp:
+
+1. checks once if the browser can create a WebGL 2 context (`canUseWebGL()`, also exported);
+2. draws in 2D if it cannot, and never downloads the 3D code;
+3. otherwise loads the 3D chunk and draws the 3D scene;
+4. falls back to 2D if the chunk fails to load, or if the scene throws (for example when WebGL fails to start).
+
+`mode="3d"` skips the WebGL check. It still falls back to 2D on an error. `mode="2d"` always draws in 2D and never downloads the 3D code.
+
+The 2D lamp is also exported on its own as `LavaLamp2D`. It takes `balls`, `movement` (2D overrides), `blur`, `className` and `style`.
+
+The 2D blobs take the `color`, `size` and `spawnMode` of each ball. The goo filter melts blobs of different colors with sharp seams: one hue with small variations looks best.
+
+## Reduced motion
+
+When the visitor asks for reduced motion (`prefers-reduced-motion: reduce`), the lamp renders an empty container. Nothing moves, and the 3D code is not downloaded. The page color shows. The lamp follows the setting live.
+
+## SSR and Next.js
+
+The library touches no browser API at import time. On the server, the lamp renders its empty container. The browser fills it after hydration, so the markup matches.
+
+With the Next.js App Router, render the lamp from a Client Component:
+
+```tsx
+'use client';
+
+import { LavaLamp } from 'react-lava-lamp';
+
+export function Background() {
+  return (
+    <div style={{ position: 'fixed', inset: 0, zIndex: -1 }}>
+      <LavaLamp />
+    </div>
+  );
+}
+```
+
+## Performance tips
+
+- **Ball count**: each ball adds work to the marching cubes and to the bounces between balls (quadratic). Stay under 20 or so.
+- **`resolution`**: the cost of the marching cubes grows with its cube. `60` to `80` is often enough for soft balls. It is `60` on mobile by default.
+- **`dpr`**: the canvas renders at up to 1.5× the CSS pixels. Use `dpr={1}` on slow devices.
+- **`shadow={false}`** saves the shadow pass.
+- **`mode="2d"`** is the lightest: a few divs and one SVG filter, no three.js.
+- The 3D chunk of the library is small. three.js, fiber and drei weigh about 1 MB minified (about 270 KB gzipped) in the app that loads them.
+
+## Browser support
+
+- **3D**: browsers with WebGL 2 (all evergreen browsers).
+- **2D**: browsers with CSS `inset`, `filter: url()` on HTML elements and SVG filters (all evergreen browsers).
+- The parallax on iOS needs the permission of the visitor for the device orientation. Without it, the camera stays still.
+
+## Development
+
+```sh
+npm ci
+npm run dev    # the demo, on http://localhost:3510/react-lava-lamp/
+npm run check  # format, lint, types, tests, builds
+```
+
+Node 24. The demo imports the library from `src/`.
+
+## Credits
+
+- Extracted from the background of [Eden Cadagiani's CV](https://ecadagiani.fr).
+- The 2D version is inspired by [this CodePen](https://codepen.io/404ryannotfound/pen/gOpXpMM) by [404ryannotfound](https://github.com/404ryannotfound).
+- Built on [three.js](https://threejs.org), [@react-three/fiber](https://github.com/pmndrs/react-three-fiber) and [@react-three/drei](https://github.com/pmndrs/drei).
+
+## License
+
+[MIT](LICENSE) © 2026 Eden Cadagiani
