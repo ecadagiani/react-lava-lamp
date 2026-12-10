@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LavaLampProps } from '../../types.js';
@@ -34,7 +34,7 @@ async function renderLavaLamp({
     return { default: scene3D };
   });
   const { LavaLamp } = await import('./index.js');
-  return render(<LavaLamp {...props} />);
+  return { ...render(<LavaLamp {...props} />), LavaLamp };
 }
 
 /** The 2D lamp draws its blobs through an SVG filter of its own. */
@@ -91,6 +91,30 @@ describe('LavaLamp', () => {
     });
   });
 
+  it('tries the 3D scene again when the mode changes after it threw', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let broken = true;
+    const scene3D = vi.fn<FakeScene3D>(() => {
+      if (broken) throw new Error('WebGL context lost');
+      return null;
+    });
+    const { container, LavaLamp, rerender } = await renderLavaLamp({ scene3D, webGL: true });
+    await vi.waitFor(() => {
+      expect(has2DLamp(container)).toBe(true);
+    });
+    broken = false;
+    const calls = scene3D.mock.calls.length;
+
+    // the same mode keeps the 2D lamp: the boundary does not retry by itself
+    rerender(<LavaLamp mode="auto" />);
+    expect(has2DLamp(container)).toBe(true);
+    expect(scene3D).toHaveBeenCalledTimes(calls);
+
+    rerender(<LavaLamp mode="3d" />);
+    expect(has2DLamp(container)).toBe(false);
+    expect(scene3D.mock.calls.length).toBeGreaterThan(calls);
+  });
+
   it('draws in 2D with mode "2d", even with WebGL', async () => {
     const { container } = await renderLavaLamp({ props: { mode: '2d' }, webGL: true });
 
@@ -115,6 +139,25 @@ describe('LavaLamp', () => {
 
     expect(container.firstElementChild?.childElementCount).toBe(0);
     expect(loadScene3D).not.toHaveBeenCalled();
+  });
+
+  it('follows the reduced motion setting live, and stops listening on unmount', async () => {
+    const reducedMotion = stubReducedMotion(true);
+    const { container, unmount } = await renderLavaLamp({ webGL: false });
+    expect(has2DLamp(container)).toBe(false);
+
+    act(() => {
+      reducedMotion.set(false);
+    });
+    expect(has2DLamp(container)).toBe(true);
+
+    act(() => {
+      reducedMotion.set(true);
+    });
+    expect(container.firstElementChild?.childElementCount).toBe(0);
+
+    unmount();
+    expect(reducedMotion.listenerCount).toBe(0);
   });
 
   it('fills its positioned parent, with the class and the style it gets', async () => {
