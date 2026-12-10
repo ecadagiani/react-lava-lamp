@@ -3,8 +3,8 @@ import type { Group } from 'three';
 
 import { MarchingCube, MarchingCubes } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useImperativeHandle, useRef } from 'react';
-import { Color } from 'three';
+import { useImperativeHandle, useLayoutEffect, useRef } from 'react';
+import { Color, Mesh } from 'three';
 
 import type { MovementOptions, SpawnMode } from '../../utils/metaBallMovement.js';
 
@@ -76,6 +76,28 @@ function MetaBall({ childsRef, color, index, options, ref, spawnMode, strength, 
   return <MarchingCube color={cubeColor} ref={marchingCubeRef} strength={strength} subtract={subtract} />;
 }
 
+/**
+ * Frees the marching cubes mesh it is a child of when it unmounts: R3F never disposes a primitive, and drei's
+ * MarchingCubes is one. It reaches the mesh through its own parent, as drei's ref keeps the first instance.
+ */
+function DisposeParentOnUnmount() {
+  const groupRef = useRef<Group>(null);
+
+  useLayoutEffect(function holdTheParentMesh() {
+    const mesh = groupRef.current?.parent;
+    return function disposeTheParentMesh() {
+      if (!(mesh instanceof Mesh)) return;
+      const { geometry, material } = mesh as Mesh;
+      geometry.dispose();
+      (Array.isArray(material) ? material : [material]).forEach((item) => {
+        item.dispose();
+      });
+    };
+  }, []);
+
+  return <group ref={groupRef} />;
+}
+
 type MetaBallsProps = {
   castShadow: boolean;
   metaBalls: MetaBallConfig[];
@@ -90,14 +112,18 @@ function MetaBalls({ castShadow, metaBalls, options, resolution, roughness }: Me
   const metaBallsRef = useRef<(MetaBallHandle | null)[]>([]);
 
   return (
+    // drei builds a new mesh for a new resolution but never frees the old one: a new subtree frees it, and respawns
+    // the balls in the new grid
     <MarchingCubes
       castShadow={castShadow}
       enableColors
       enableUvs={false}
+      key={resolution}
       maxPolyCount={200000}
       receiveShadow
       resolution={resolution}
     >
+      <DisposeParentOnUnmount />
       {metaBalls.map((metaBall, index) => (
         <MetaBall
           childsRef={metaBallsRef}
