@@ -7,7 +7,7 @@ import type { LavaLamp2DProps, LavaLampBall } from '../../types.js';
 import { useCanAnimate } from '../../hooks/useCanAnimate.js';
 import { DEFAULT_BALLS, getDefaultSize2D } from '../../utils/balls.js';
 import { CONTAINER_STYLE } from '../../utils/containerStyle.js';
-import { DEFAULT_MOVEMENT_2D, withMovementDefaults } from '../../utils/movementDefaults.js';
+import { DEFAULT_MOVEMENT_2D, withDefaults } from '../../utils/defaults.js';
 import { useBallsMovement2D } from './useBallsMovement2D.js';
 
 // largely inspired by https://github.com/404ryannotfound
@@ -44,7 +44,7 @@ export function LavaLamp2D({ balls = DEFAULT_BALLS, blur = 10, className, moveme
   // one filter per lamp: two lamps on a page must not share an id. useId gives colons, which url() does not like
   const filterId = `react-lava-lamp-goo-${useId().replace(/[^\w-]/g, '')}`;
   const blobsRef = useRef<(HTMLDivElement | null)[]>([]);
-  useBallsMovement2D(balls, withMovementDefaults(movement, DEFAULT_MOVEMENT_2D), blobsRef, canAnimate);
+  useBallsMovement2D(balls, withDefaults(movement, DEFAULT_MOVEMENT_2D), blobsRef, canAnimate);
 
   return (
     <div className={className} style={{ ...CONTAINER_STYLE, ...style }}>

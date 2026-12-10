@@ -7,7 +7,7 @@ import type { MetaBallConfig } from './MetaBalls.js';
 
 import { DEFAULT_BALLS, DEFAULT_STRENGTH, DEFAULT_SUBTRACT } from '../../utils/balls.js';
 import { isMobileUserAgent } from '../../utils/device.js';
-import { DEFAULT_MOVEMENT_3D, withMovementDefaults } from '../../utils/movementDefaults.js';
+import { DEFAULT_MOVEMENT_3D, resolveToggle, withDefaults } from '../../utils/defaults.js';
 import ErrorBoundary from '../ErrorBoundary/index.js';
 import CameraController from './CameraController.js';
 import Ground from './Ground.js';
@@ -15,34 +15,12 @@ import Lights from './Lights.js';
 import MetaBalls from './MetaBalls.js';
 import RoomLight from './RoomLight.js';
 
-export type Scene3DProps = Pick<
-  LavaLampProps,
-  | 'balls'
-  | 'dpr'
-  | 'environment'
-  | 'fogColor'
-  | 'lightColor'
-  | 'movement'
-  | 'parallax'
-  | 'resolution'
-  | 'roughness'
-  | 'shadow'
->;
+/** The props of the lamp that the 3D scene uses: all but those of the container and of the 2D lamp. */
+export type Scene3DProps = Omit<LavaLampProps, 'blur' | 'className' | 'mode' | 'movement2d' | 'style'>;
 
 /** The defaults of the shadow and of the parallax, which `true` also stands for. */
 const DEFAULT_SHADOW = { color: '#251005', opacity: 0.25 };
 const DEFAULT_PARALLAX = { gyroscope: 1, pointer: 0.1 };
-
-/** The options of a feature that is on (`true` or an object, the defaults filling its gaps), or null when off. */
-function resolveToggle<T extends object>(
-  value: boolean | undefined | { [K in keyof T]?: T[K] | undefined },
-  defaults: T,
-): null | T {
-  if (value === false) return null;
-  if (value === true || value === undefined) return defaults;
-  const defined = Object.entries(value).filter(([, option]) => option !== undefined);
-  return { ...defaults, ...(Object.fromEntries(defined) as Partial<T>) };
-}
 
 /**
  * The 3D lava lamp: three.js, loaded in a chunk of its own (components/LavaLamp), so import it only with import().
@@ -95,7 +73,7 @@ function Scene3D({
       <MetaBalls
         castShadow={shadowOptions !== null}
         metaBalls={metaBalls}
-        options={withMovementDefaults(movement, DEFAULT_MOVEMENT_3D)}
+        options={withDefaults(movement, DEFAULT_MOVEMENT_3D)}
         resolution={resolution ?? (isMobileUserAgent() ? 60 : 100)}
         roughness={roughness}
       />

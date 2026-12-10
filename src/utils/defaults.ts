@@ -46,14 +46,26 @@ export const DEFAULT_MOVEMENT_2D: Readonly<MovementOptions> = Object.freeze({
   speed: 0.0002,
 });
 
+/** Options as a prop takes them: each one optional, and undefined stands for its default. */
+export type Overrides<T> = { [K in keyof T]?: T[K] | undefined };
+
 /**
- * The options of the movement: the overrides, and the defaults for the keys they leave out or set to undefined.
- * Shallow, like lodash's `defaults`: `edges` and `center` are replaced as a whole.
+ * The options: the overrides, and the defaults for the keys they leave out or set to undefined.
+ * Shallow, like lodash's `defaults`: an object option (such as `edges` or `center`) is replaced as a whole.
  */
-export function withMovementDefaults(
-  overrides: undefined | { [K in keyof MovementOptions]?: MovementOptions[K] | undefined },
-  defaults: Readonly<MovementOptions>,
-): MovementOptions {
+export function withDefaults<T extends object>(overrides: Overrides<T> | undefined, defaults: Readonly<T>): T {
   const defined = Object.entries(overrides ?? {}).filter(([, value]) => value !== undefined);
-  return { ...defaults, ...(Object.fromEntries(defined) as Partial<MovementOptions>) };
+  return { ...defaults, ...(Object.fromEntries(defined) as Partial<T>) };
+}
+
+/**
+ * The options of a feature that a prop turns on or off: null when off (`false`), the defaults when on (`true` or
+ * undefined), the overrides over the defaults for an object.
+ */
+export function resolveToggle<T extends object>(
+  value: boolean | Overrides<T> | undefined,
+  defaults: Readonly<T>,
+): null | T {
+  if (value === false) return null;
+  return withDefaults(value === true ? undefined : value, defaults);
 }

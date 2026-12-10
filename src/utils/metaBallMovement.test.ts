@@ -9,7 +9,7 @@ import {
   getInitialMetaBallMovement,
   getMetaBallEdges,
 } from './metaBallMovement.js';
-import { DEFAULT_MOVEMENT_2D, DEFAULT_MOVEMENT_3D } from './movementDefaults.js';
+import { DEFAULT_MOVEMENT_2D, DEFAULT_MOVEMENT_3D } from './defaults.js';
 import { Vector3 } from './vector3.js';
 
 const toArray = (vector: { x: number; y: number; z: number }) => [vector.x, vector.y, vector.z];
