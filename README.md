@@ -257,7 +257,9 @@ npm run dev    # the demo, on http://localhost:3510/react-lava-lamp/
 npm run check  # format, lint, types, tests, builds
 ```
 
-Node 24. The demo imports the library from `src/`.
+Publish with `npm run release`, which runs the checks and builds first. `.npmrc` disables `prepack`, so `npm publish` alone would publish a missing or old `dist/`.
+
+Node 24 and npm 11.10 or newer. The demo imports the library from `src/`.
 
 ## Credits
 
